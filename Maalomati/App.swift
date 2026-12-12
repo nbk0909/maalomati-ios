@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum AppInfo {
     static let name = "معلوماتي"
@@ -227,7 +228,8 @@ struct ConnectingView: View {
 struct UnlockView: View {
     @EnvironmentObject var app: AppState
     @State private var passphrase = ""
-    @State private var attempts = 0
+    @State private var keyText = ""
+    @State private var useKey = false
 
     var body: some View {
         ScrollView {
@@ -236,10 +238,28 @@ struct UnlockView: View {
                 CardBox(padding: 18) {
                     VStack(alignment: .leading, spacing: 14) {
                         Label("البيانات مشفّرة", systemImage: "lock.fill").font(.headline).foregroundStyle(Theme.accentText)
-                        Text("اكتب كلمة التشفير مرة وحدة على هذا الجهاز، ويبقى المفتاح محفوظاً في سلسلة مفاتيح الآيفون.")
-                            .font(.system(size: 14)).foregroundStyle(Theme.muted)
-                        TextInput(label: "كلمة التشفير", text: $passphrase, ltr: true, secure: true)
-                        BigButton(title: "فتح", icon: "lock.open") { unlock() }
+                        Picker("", selection: $useKey) {
+                            Text("كلمة التشفير").tag(false)
+                            Text("مفتاح التشفير").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        if useKey {
+                            Text("الصق مفتاح التشفير المنسوخ من تطبيق Pythonista أو من برنامج اللابتوب. يُحفظ في سلسلة مفاتيح الآيفون فقط.")
+                                .font(.system(size: 14)).foregroundStyle(Theme.muted)
+                            TextInput(label: "مفتاح التشفير", text: $keyText, ltr: true, secure: true)
+                            HStack {
+                                Spacer()
+                                Button {
+                                    keyText = (UIPasteboard.general.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                                } label: { Label("لصق", systemImage: "doc.on.clipboard").font(.system(size: 14)) }
+                            }
+                            BigButton(title: "فتح بالمفتاح", icon: "key") { unlockWithKey() }
+                        } else {
+                            Text("اكتب كلمة التشفير مرة وحدة على هذا الجهاز، ويبقى المفتاح محفوظاً في سلسلة مفاتيح الآيفون.")
+                                .font(.system(size: 14)).foregroundStyle(Theme.muted)
+                            TextInput(label: "كلمة التشفير", text: $passphrase, ltr: true, secure: true)
+                            BigButton(title: "فتح", icon: "lock.open") { unlock() }
+                        }
                     }
                 }
                 Text(app.message).font(.system(size: 13)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
@@ -248,18 +268,38 @@ struct UnlockView: View {
         }
     }
 
+    private func opened() {
+        app.cryptoState = .unlocked
+        app.message = "متصل بالسيرفر · البيانات مشفّرة 🔒"
+        app.phase = .login
+    }
+
     private func unlock() {
         let phrase = passphrase
         guard !phrase.isEmpty else { return }
         app.run({ try await Store.unlock(phrase) }) { ok in
             if ok {
-                app.cryptoState = .unlocked
-                app.message = "متصل بالسيرفر · البيانات مشفّرة 🔒"
-                app.phase = .login
+                opened()
             } else {
-                attempts += 1
                 passphrase = ""
                 app.alertText = "كلمة التشفير غير صحيحة. حاول مرة ثانية."
+            }
+        }
+    }
+
+    private func unlockWithKey() {
+        let text = keyText
+        guard !text.isEmpty else { return }
+        app.run({ try await Store.unlock(withKey: text) }) { ok in
+            if ok {
+                // the key should not stay on the clipboard
+                if let clip = UIPasteboard.general.string, clip.trimmingCharacters(in: .whitespacesAndNewlines) == text.trimmingCharacters(in: .whitespacesAndNewlines) {
+                    UIPasteboard.general.string = ""
+                }
+                keyText = ""
+                opened()
+            } else {
+                app.alertText = "المفتاح غير صحيح أو ناقص. انسخه مرة ثانية كاملاً."
             }
         }
     }

@@ -97,6 +97,17 @@ enum Store {
         return true
     }
 
+    /// Same as unlock, with the saved key itself (base64, as the Pythonista app and the laptop keep it).
+    static func unlock(withKey text: String) async throws -> Bool {
+        let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines).filter { !$0.isWhitespace }
+        guard let key = Data(base64Encoded: cleaned), key.count == 64 else { return false }
+        guard let record = try await settingsRecord(), Crypto.keyMatches(key, settingsJSON: record) else { return false }
+        Vault.key = key
+        Vault.required = true
+        Keychain.set("data_key", key.base64EncodedString())
+        return true
+    }
+
     static func serverCounts(using database: Database = .shared) async throws -> [(String, Int)] {
         try await database.run { db in
             var out: [(String, Int)] = []
