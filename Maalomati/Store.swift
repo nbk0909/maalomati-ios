@@ -170,6 +170,21 @@ enum Store {
         return try await listUsers().first { String($0.id) == found["id"] }
     }
 
+    /// Forgot-password reset: sets a new login password for one user. Reachable only from the login screen,
+    /// which the app shows after the server connection works and the encryption key is unlocked.
+    static func resetPassword(username: String, newPassword: String) async throws -> String {
+        let name = username.trimmingCharacters(in: .whitespaces)
+        if name.isEmpty { throw AppError("أدخل اسم المستخدم.") }
+        if newPassword.count < 4 { throw AppError("كلمة المرور الجديدة قصيرة جداً.") }
+        let rows = try await Database.shared.run { db in try await db.select("users", ["id", "username", "is_active"]) }
+        guard let row = rows.first(where: { ($0["username"] ?? "").lowercased() == name.lowercased() }),
+              let id = Int(row["id"] ?? "") else { throw AppError("لا يوجد مستخدم بهذا الاسم.") }
+        let hash = await Task.detached { Crypto.hashPassword(newPassword) }.value
+        let values: [(String, DBValue)] = [("password_hash", .text(hash)), ("updated_at", .text(Day.utcStamp()))]
+        try await Database.shared.transaction { db in try await db.update("users", id: id, values) }
+        return row["is_active"] == "true" ? (row["username"] ?? name) : ""
+    }
+
     static func saveRole(_ role: Role) async throws {
         let name = role.name.trimmingCharacters(in: .whitespaces)
         if name.isEmpty { throw AppError("اسم الدور مطلوب.") }

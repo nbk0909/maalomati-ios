@@ -311,6 +311,7 @@ struct LoginView: View {
     @State private var password = ""
     @State private var remember = Keychain.get("login_username") != nil
     @State private var showServer = false
+    @State private var showReset = false
 
     var body: some View {
         ScrollView {
@@ -322,6 +323,8 @@ struct LoginView: View {
                         TextInput(label: "كلمة المرور", text: $password, ltr: true, secure: true)
                         SwitchInput(label: "تذكّر اسم المستخدم على هذا الجهاز", isOn: $remember)
                         BigButton(title: "دخول", icon: "arrow.left.to.line") { login() }
+                        Button("نسيت كلمة المرور؟") { showReset = true }
+                            .font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.accentText)
                     }
                 }
                 Text(app.message).font(.system(size: 13)).foregroundStyle(Theme.success).multilineTextAlignment(.center)
@@ -333,6 +336,9 @@ struct LoginView: View {
             .frame(maxWidth: .infinity)
         }
         .sheet(isPresented: $showServer) { NavigationStack { ServerView(firstRun: false) }.environmentObject(app) }
+        .sheet(isPresented: $showReset) {
+            NavigationStack { ResetPasswordView(username: username) { name in username = name } }.environmentObject(app)
+        }
     }
 
     private func login() {
@@ -449,5 +455,63 @@ struct DrawerView: View {
         .frame(width: 300)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(Theme.surface.ignoresSafeArea())
+    }
+}
+
+
+/// «نسيت كلمة المرور»: the old password can't be recovered (only its hash is stored), so this sets a new one.
+/// Shown only on the login screen, after the server connection and the encryption key have been accepted.
+struct ResetPasswordView: View {
+    @EnvironmentObject var app: AppState
+    @Environment(\.dismiss) private var dismiss
+    @State var username: String
+    var onDone: (String) -> Void
+    @State private var password = ""
+    @State private var confirm = ""
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                CardBox(padding: 18) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Label("تعيين كلمة مرور جديدة", systemImage: "key.fill").font(.headline).foregroundStyle(Theme.accentText)
+                        Text("كلمة المرور القديمة لا يمكن استرجاعها لأنها محفوظة مشفّرة باتجاه واحد. اكتب اسم المستخدم وكلمة مرور جديدة، ولن يتغير شيء إلا بعد الضغط على حفظ.")
+                            .font(.system(size: 14)).foregroundStyle(Theme.muted)
+                        TextInput(label: "اسم المستخدم", text: $username, ltr: true)
+                        TextInput(label: "كلمة المرور الجديدة", text: $password, ltr: true, secure: true)
+                        TextInput(label: "تأكيد كلمة المرور", text: $confirm, ltr: true, secure: true)
+                        BigButton(title: "حفظ كلمة المرور", icon: "checkmark") { save() }
+                    }
+                }
+            }
+            .padding()
+        }
+        .background(Theme.bg.ignoresSafeArea())
+        .navigationTitle("نسيت كلمة المرور")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("إلغاء") { dismiss() } } }
+    }
+
+    private func save() {
+        let name = username.trimmingCharacters(in: .whitespaces)
+        if name.isEmpty || password.isEmpty {
+            app.alertText = "أدخل اسم المستخدم وكلمة المرور الجديدة."
+            return
+        }
+        if password != confirm {
+            app.alertText = "كلمتا المرور غير متطابقتين."
+            return
+        }
+        let pass = password
+        app.run({ try await Store.resetPassword(username: name, newPassword: pass) }) { active in
+            password = ""; confirm = ""
+            onDone(name)
+            dismiss()
+            if active.isEmpty {
+                app.alertText = "تم تغيير كلمة المرور، لكن هذا المستخدم موقوف ولن يستطيع الدخول حتى يُفعَّل."
+            } else {
+                app.flash("تم تغيير كلمة المرور، سجّل الدخول بها الآن")
+            }
+        }
     }
 }
