@@ -1,0 +1,2382 @@
+{
+ "version": 3,
+ "source": "NHTSA vPIC (vpic.nhtsa.dot.gov), model years 1995-2027, fetched 2026-11-18; GCC-only names Prado/Hilux/Patrol/Sunny kept from the program's original list; research report 2026-11-18: non-US makes from Kuwait dealer sites/DriveArabia/YallaMotor/Hatla2ee; GCC model names (part 2) not yet checked against dealer sites",
+ "makes": [
+  {
+   "name": "تويوتا",
+   "aliases": [
+    "Toyota"
+   ],
+   "models": [
+    "4Runner",
+    "86",
+    "Aurion",
+    "Avalon",
+    "Avanza",
+    "bZ",
+    "bZ Woodland",
+    "bZ4X",
+    "C-HR",
+    "Camry",
+    "Camry Solara",
+    "Celica",
+    "Coaster",
+    "Corolla",
+    "Corolla Cross",
+    "Corolla iM",
+    "Corolla Matrix",
+    "Crown",
+    "Crown Signia",
+    "Dyna",
+    "Echo",
+    "FJ Cruiser",
+    "Fortuner",
+    "GR Corolla",
+    "GR86",
+    "Grand Highlander",
+    "Granvia",
+    "Hiace",
+    "Highlander",
+    "Hilux",
+    "Innova",
+    "Land Cruiser",
+    "Land Cruiser 70",
+    "Land Cruiser Pickup",
+    "Mirai",
+    "MR2",
+    "Paseo",
+    "Prado",
+    "Previa",
+    "Prius",
+    "Prius C",
+    "Prius Prime (PHEV)",
+    "Prius V",
+    "Raize",
+    "RAV4",
+    "RAV4 Prime (PHEV)",
+    "Rush",
+    "Scion FR-S",
+    "Scion iA",
+    "Scion iM",
+    "Scion iQ",
+    "Scion tC",
+    "Scion xA",
+    "Scion xB",
+    "Scion xD",
+    "Sequoia",
+    "Sienna",
+    "Starlet",
+    "Supra",
+    "T100",
+    "Tacoma",
+    "Tercel",
+    "Tundra",
+    "Urban Cruiser",
+    "Veloz",
+    "Venza",
+    "Yaris",
+    "Yaris Cross",
+    "Yaris iA"
+   ]
+  },
+  {
+   "name": "لكزس",
+   "aliases": [
+    "Lexus",
+    "لكسس"
+   ],
+   "models": [
+    "CT",
+    "ES",
+    "GS",
+    "GX",
+    "HS",
+    "IS",
+    "LC",
+    "LFA",
+    "LM",
+    "LS",
+    "LX",
+    "NX",
+    "RC",
+    "RX",
+    "RZ",
+    "SC",
+    "TX",
+    "TZ",
+    "UX"
+   ]
+  },
+  {
+   "name": "نيسان",
+   "aliases": [
+    "Nissan"
+   ],
+   "models": [
+    "200SX",
+    "240SX",
+    "300ZX",
+    "350Z",
+    "370Z",
+    "Altima",
+    "Altra",
+    "Altra-EV",
+    "Ariya",
+    "Armada",
+    "Civilian",
+    "Cube",
+    "Frontier",
+    "GT-R",
+    "Juke",
+    "Kicks",
+    "Kicks Play",
+    "Leaf",
+    "Magnite",
+    "Maxima",
+    "Micra",
+    "Murano",
+    "Navara",
+    "NV",
+    "NV200",
+    "Pathfinder",
+    "Patrol",
+    "Patrol Pickup",
+    "Patrol Safari",
+    "Qashqai",
+    "Quest",
+    "Rogue",
+    "Rogue Select",
+    "Rogue Sport",
+    "Sentra",
+    "Sentra Classic",
+    "Sunny",
+    "Tiida",
+    "Titan",
+    "Urvan",
+    "Versa",
+    "Versa Note",
+    "X-Trail",
+    "Xterra",
+    "Z"
+   ]
+  },
+  {
+   "name": "إنفينيتي",
+   "aliases": [
+    "Infiniti",
+    "انفنتي"
+   ],
+   "models": [
+    "EX35",
+    "FX35",
+    "FX37",
+    "FX45",
+    "FX50",
+    "G20",
+    "G25",
+    "G35",
+    "G37",
+    "I30",
+    "I35",
+    "J30",
+    "JX35",
+    "M35",
+    "M35h",
+    "M37",
+    "M45",
+    "M56",
+    "Q40",
+    "Q45",
+    "Q50",
+    "Q60",
+    "Q70",
+    "Q70L",
+    "QX30",
+    "QX4",
+    "QX50",
+    "QX55",
+    "QX56",
+    "QX60",
+    "QX65",
+    "QX70",
+    "QX80"
+   ]
+  },
+  {
+   "name": "شفروليه",
+   "aliases": [
+    "Chevrolet",
+    "Chevy",
+    "شيفروليه",
+    "شفرليت",
+    "شيفرولية",
+    "شفروليت"
+   ],
+   "models": [
+    "Alero",
+    "Astro Van",
+    "Avalanche",
+    "Aveo",
+    "Beretta",
+    "Blazer",
+    "Bolt",
+    "Bolt EUV",
+    "Bolt EV",
+    "BrightDrop",
+    "C/K Pickup",
+    "Camaro",
+    "Caprice",
+    "Captiva",
+    "Captiva Sport",
+    "Cavalier",
+    "City Express",
+    "Cobalt",
+    "Colorado",
+    "Corsica",
+    "Corvette",
+    "Cruze",
+    "Cruze Limited",
+    "Epica",
+    "Equinox",
+    "Express",
+    "G-Series",
+    "Geo Prizm",
+    "Groove",
+    "HHR",
+    "Impala",
+    "Impala Limited",
+    "Kalos",
+    "Lumina",
+    "Lumina APV",
+    "Malibu",
+    "Malibu Classic",
+    "Malibu Limited",
+    "Matiz",
+    "Menlo",
+    "Metro",
+    "Monte Carlo",
+    "Onix",
+    "Optra",
+    "Orlando",
+    "S-10 Blazer",
+    "S-10 Pickup",
+    "Silverado",
+    "Silverado HD",
+    "Silverado LD",
+    "Silverado LTD",
+    "Sonic",
+    "Spark",
+    "SS",
+    "SSR",
+    "Suburban",
+    "Suburban HD",
+    "Tahoe",
+    "Tracker",
+    "Trailblazer",
+    "Traverse",
+    "Traverse Limited",
+    "Trax",
+    "Uplander",
+    "Venture",
+    "Volt"
+   ]
+  },
+  {
+   "name": "GMC",
+   "aliases": [
+    "جي إم سي",
+    "جمس",
+    "جي ام سي"
+   ],
+   "models": [
+    "Acadia",
+    "Canyon",
+    "Envoy",
+    "Hummer EV Pickup",
+    "Hummer EV SUV",
+    "Jimmy",
+    "Rally",
+    "Safari",
+    "Savana",
+    "Sierra",
+    "Sierra HD",
+    "Sierra Limited",
+    "Sonoma",
+    "Suburban",
+    "Terrain",
+    "Vandura",
+    "Yukon",
+    "Yukon XL"
+   ]
+  },
+  {
+   "name": "كاديلاك",
+   "aliases": [
+    "Cadillac",
+    "كاديلك"
+   ],
+   "models": [
+    "ATS",
+    "Catera",
+    "Celestiq",
+    "CT4",
+    "CT5",
+    "CT6",
+    "CTS",
+    "Deville",
+    "DTS",
+    "Eldorado",
+    "ELR",
+    "Escalade",
+    "Escalade ESV",
+    "Escalade IQ",
+    "Escalade IQL",
+    "Fleetwood",
+    "Lyriq",
+    "Optiq",
+    "Seville",
+    "SRX",
+    "STS",
+    "Vistiq",
+    "XLR",
+    "XT4",
+    "XT5",
+    "XT6",
+    "XTS"
+   ]
+  },
+  {
+   "name": "فورد",
+   "aliases": [
+    "Ford"
+   ],
+   "models": [
+    "Aerostar",
+    "Aspire",
+    "Bronco",
+    "Bronco Sport",
+    "C-Max",
+    "Contour",
+    "Crown Victoria",
+    "E-150",
+    "E-250",
+    "E-350",
+    "E-450",
+    "E-550",
+    "Ecosport",
+    "Edge",
+    "Escape",
+    "Escort",
+    "Everest",
+    "Excursion",
+    "Expedition",
+    "Expedition EL",
+    "Expedition MAX",
+    "Explorer",
+    "Explorer Sport",
+    "Explorer Sport Trac",
+    "F-150",
+    "F-150 Heritage",
+    "F-250",
+    "F-350",
+    "F-450",
+    "F-550",
+    "F-600",
+    "F-650",
+    "F-700",
+    "F-750",
+    "F-800",
+    "F-Super Duty",
+    "Fiesta",
+    "Figo",
+    "Five Hundred",
+    "Flex",
+    "Focus",
+    "Freestar",
+    "Freestyle",
+    "Fusion",
+    "GT",
+    "GT MKII",
+    "Maverick",
+    "Mustang",
+    "Mustang GTD",
+    "Mustang Mach-E",
+    "Probe",
+    "Ranger",
+    "Taurus",
+    "Taurus X",
+    "Territory",
+    "Thunderbird",
+    "Transit",
+    "Transit Connect",
+    "Windstar",
+    "ZX2"
+   ]
+  },
+  {
+   "name": "لينكولن",
+   "aliases": [
+    "Lincoln",
+    "لنكولن"
+   ],
+   "models": [
+    "Aviator",
+    "Blackwood",
+    "Continental",
+    "Corsair",
+    "LS",
+    "Mark",
+    "Mark LT",
+    "MKC",
+    "MKS",
+    "MKT",
+    "MKX",
+    "MKZ",
+    "Nautilus",
+    "Navigator",
+    "Navigator L",
+    "Town Car",
+    "Zephyr"
+   ]
+  },
+  {
+   "name": "هيونداي",
+   "aliases": [
+    "Hyundai",
+    "هونداي",
+    "هيوندا"
+   ],
+   "models": [
+    "Accent",
+    "Azera",
+    "County",
+    "Creta",
+    "Elantra",
+    "Elantra GT",
+    "Elantra N",
+    "Elantra Touring",
+    "Entourage",
+    "Equus",
+    "Genesis",
+    "Genesis Coupe",
+    "Grand i10",
+    "Grandeur",
+    "H-1",
+    "H100",
+    "i10",
+    "i20",
+    "i30",
+    "i40",
+    "Ioniq",
+    "Ioniq 5",
+    "Ioniq 5 N",
+    "Ioniq 6",
+    "Ioniq 6 N",
+    "Ioniq 9",
+    "Kona",
+    "Kona N",
+    "Mighty",
+    "Nexo",
+    "Palisade",
+    "Santa Cruz",
+    "Santa Fe",
+    "Santa Fe Sport",
+    "Santa Fe XL",
+    "Scoupe",
+    "Sonata",
+    "Stargazer",
+    "Staria",
+    "Tiburon",
+    "Tucson",
+    "Veloster",
+    "Veloster N",
+    "Venue",
+    "Veracruz",
+    "Xcient",
+    "XG300",
+    "XG350"
+   ]
+  },
+  {
+   "name": "جينيسيس",
+   "aliases": [
+    "Genesis",
+    "جنيسيس",
+    "جنسس"
+   ],
+   "models": [
+    "G70",
+    "G80",
+    "G90",
+    "GV60",
+    "GV60 Magma",
+    "GV70",
+    "GV80"
+   ]
+  },
+  {
+   "name": "كيا",
+   "aliases": [
+    "Kia"
+   ],
+   "models": [
+    "Amanti",
+    "Bongo",
+    "Borrego",
+    "Cadenza",
+    "Carens",
+    "Carnival",
+    "Cerato",
+    "EV3",
+    "EV6",
+    "EV9",
+    "Forte",
+    "Forte Koup",
+    "K3",
+    "K4",
+    "K5",
+    "K8",
+    "K900",
+    "Miami",
+    "Mohave",
+    "Niro",
+    "Opirus",
+    "Optima",
+    "Pegas",
+    "Picanto",
+    "Quoris",
+    "Rio",
+    "Rondo",
+    "Sedona",
+    "Seltos",
+    "Sephia",
+    "Sonet",
+    "Sorento",
+    "Soul",
+    "Spectra",
+    "Sportage",
+    "Stinger",
+    "Telluride"
+   ]
+  },
+  {
+   "name": "ميتسوبيشي",
+   "aliases": [
+    "Mitsubishi",
+    "متسوبيشي"
+   ],
+   "models": [
+    "3000GT",
+    "ASX",
+    "Attrage",
+    "Canter",
+    "Diamante",
+    "Eclipse",
+    "Eclipse Cross",
+    "Endeavor",
+    "Expo",
+    "Galant",
+    "i-MiEV",
+    "L200",
+    "Lancer",
+    "Lancer Evolution",
+    "Lancer SportBack",
+    "Mighty Max",
+    "Mirage",
+    "Mirage G4",
+    "Montero",
+    "Montero Sport",
+    "Nativa",
+    "Outlander",
+    "Outlander Sport",
+    "Pajero",
+    "Pajero Sport",
+    "Raider",
+    "Rosa",
+    "RVR",
+    "Xpander"
+   ]
+  },
+  {
+   "name": "هوندا",
+   "aliases": [
+    "Honda"
+   ],
+   "models": [
+    "Accord",
+    "Accord Crosstour",
+    "BR-V",
+    "City",
+    "Civic",
+    "Civic Si",
+    "Civic Type R",
+    "Clarity",
+    "CR-V",
+    "CR-Z",
+    "Crosstour",
+    "del Sol",
+    "Element",
+    "EV Plus",
+    "FCX Clarity",
+    "Fit",
+    "HR-V",
+    "Insight",
+    "Jazz",
+    "Legend",
+    "Odyssey",
+    "Passport",
+    "Pilot",
+    "Prelude",
+    "Prologue",
+    "Ridgeline",
+    "S2000",
+    "ZR-V"
+   ]
+  },
+  {
+   "name": "أكيورا",
+   "aliases": [
+    "Acura",
+    "اكيورا"
+   ],
+   "models": [
+    "ADX",
+    "CL",
+    "ILX",
+    "Integra",
+    "Legend",
+    "MDX",
+    "NSX",
+    "RDX",
+    "RL",
+    "RLX",
+    "RSX",
+    "SLX",
+    "TL",
+    "TLX",
+    "TSX",
+    "ZDX"
+   ]
+  },
+  {
+   "name": "مازدا",
+   "aliases": [
+    "Mazda"
+   ],
+   "models": [
+    "626",
+    "929",
+    "B-Series",
+    "BT-50",
+    "CX-3",
+    "CX-30",
+    "CX-5",
+    "CX-50",
+    "CX-60",
+    "CX-7",
+    "CX-70",
+    "CX-9",
+    "CX-90",
+    "Mazda2",
+    "Mazda3",
+    "Mazda5",
+    "Mazda6",
+    "Millenia",
+    "MPV",
+    "MX-3",
+    "MX-30",
+    "MX-5",
+    "MX-6",
+    "Protege",
+    "RX-7",
+    "RX-8",
+    "Tribute"
+   ]
+  },
+  {
+   "name": "مرسيدس",
+   "aliases": [
+    "Mercedes",
+    "Mercedes-Benz",
+    "Benz",
+    "مرسيدس بنز",
+    "مارسيدس"
+   ],
+   "models": [
+    "A-Class",
+    "Actros",
+    "AMG GT",
+    "B-Class",
+    "C-Class",
+    "CL-Class",
+    "CLA-Class",
+    "CLE",
+    "CLK-Class",
+    "CLS-Class",
+    "E-Class",
+    "EQB-Class",
+    "EQE-Class Sedan",
+    "EQE-Class SUV",
+    "EQS-Class Sedan",
+    "EQS-Class SUV",
+    "eSprinter",
+    "G-Class",
+    "GL-Class",
+    "GLA-Class",
+    "GLB-Class",
+    "GLC-Class",
+    "GLE-Class",
+    "GLK-Class",
+    "GLS-Class",
+    "M-Class",
+    "Metris",
+    "ML-Class",
+    "R-Class",
+    "S-Class",
+    "SL-Class",
+    "SLC-Class",
+    "SLK-Class",
+    "SLR McLaren",
+    "SLS-Class",
+    "Sprinter",
+    "V-Class",
+    "Vito"
+   ]
+  },
+  {
+   "name": "بي إم دبليو",
+   "aliases": [
+    "BMW",
+    "بي ام دبليو",
+    "بيم"
+   ],
+   "models": [
+    "1 Series",
+    "1M",
+    "2 Series",
+    "3 Series",
+    "4 Series",
+    "5 Series",
+    "6 Series",
+    "7 Series",
+    "8 Series",
+    "ActiveE",
+    "ActiveHybrid 3",
+    "ActiveHybrid 5",
+    "ActiveHybrid 7",
+    "Alpina",
+    "Alpina B8",
+    "B7",
+    "i3",
+    "i4",
+    "i5",
+    "i7",
+    "i8",
+    "iX",
+    "iX3",
+    "iX4",
+    "iX5",
+    "M2",
+    "M3",
+    "M3Ci",
+    "M4",
+    "M5",
+    "M6",
+    "M8",
+    "X1",
+    "X2",
+    "X3",
+    "X4",
+    "X5",
+    "X6",
+    "X7",
+    "XM",
+    "Z3",
+    "Z4",
+    "Z8"
+   ]
+  },
+  {
+   "name": "ميني",
+   "aliases": [
+    "Mini",
+    "Mini Cooper",
+    "ميني كوبر"
+   ],
+   "models": [
+    "Clubman",
+    "Cooper",
+    "Cooper Convertible",
+    "Cooper Coupe",
+    "Cooper Roadster",
+    "Countryman",
+    "Hardtop",
+    "Paceman"
+   ]
+  },
+  {
+   "name": "أودي",
+   "aliases": [
+    "Audi",
+    "اودي"
+   ],
+   "models": [
+    "90",
+    "A3",
+    "A4",
+    "A4 allroad",
+    "A5",
+    "A6",
+    "A6 allroad",
+    "A7",
+    "A7 e",
+    "A8",
+    "A8 e",
+    "A8 L",
+    "A8 L e",
+    "allroad",
+    "Cabriolet",
+    "e-tron",
+    "e-tron GT",
+    "e-tron Sportback",
+    "Q3",
+    "Q4",
+    "Q5",
+    "Q5 e",
+    "Q6",
+    "Q7",
+    "Q8",
+    "Q9",
+    "R8",
+    "RS 3",
+    "RS 4",
+    "RS 5",
+    "RS 6",
+    "RS 6 Avant",
+    "RS 7",
+    "RS e-tron GT",
+    "RS Q8",
+    "S e-tron GT",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "SQ5",
+    "SQ6",
+    "SQ7",
+    "SQ8",
+    "SQ9",
+    "TT",
+    "TT RS",
+    "TTS"
+   ]
+  },
+  {
+   "name": "فولكس واجن",
+   "aliases": [
+    "Volkswagen",
+    "VW",
+    "فولكسفاجن",
+    "فولكس فاجن"
+   ],
+   "models": [
+    "Arteon",
+    "Atlas",
+    "Atlas Cross Sport",
+    "Beetle",
+    "Cabrio",
+    "CC",
+    "Corrado",
+    "e-Golf",
+    "Eos",
+    "EuroVan",
+    "GLI",
+    "Golf",
+    "Golf Alltrack",
+    "Golf GTI",
+    "Golf III",
+    "Golf R",
+    "Golf SportWagen",
+    "GTI",
+    "ID. Buzz",
+    "ID.4",
+    "Jetta",
+    "Jetta GLI",
+    "Jetta SportWagen",
+    "Jetta Wagon",
+    "Passat",
+    "Phaeton",
+    "Polo",
+    "R32",
+    "Rabbit",
+    "Routan",
+    "T-Roc",
+    "Taos",
+    "Teramont",
+    "Tiguan",
+    "Tiguan Limited",
+    "Touareg"
+   ]
+  },
+  {
+   "name": "بورش",
+   "aliases": [
+    "Porsche",
+    "بورشه"
+   ],
+   "models": [
+    "718 Boxster",
+    "718 Cayman",
+    "718 Spyder",
+    "911",
+    "918",
+    "Boxster",
+    "Cayenne",
+    "Cayman",
+    "Macan",
+    "Panamera",
+    "Taycan"
+   ]
+  },
+  {
+   "name": "لاند روفر",
+   "aliases": [
+    "Land Rover",
+    "Range Rover",
+    "رينج روفر",
+    "رنج روفر",
+    "رينج"
+   ],
+   "models": [
+    "Defender",
+    "Discovery",
+    "Discovery Sport",
+    "Freelander",
+    "LR2",
+    "LR3",
+    "LR4",
+    "Range Rover",
+    "Range Rover Evoque",
+    "Range Rover Sport",
+    "Range Rover Velar"
+   ]
+  },
+  {
+   "name": "جاكوار",
+   "aliases": [
+    "Jaguar",
+    "جاغوار"
+   ],
+   "models": [
+    "E-PACE",
+    "F-PACE",
+    "F-TYPE",
+    "I-PACE",
+    "S-Type",
+    "Vanden Plas",
+    "X-Type",
+    "XE",
+    "XF",
+    "XJ",
+    "XJ12",
+    "XJ6",
+    "XJ8",
+    "XJR",
+    "XJS",
+    "XK",
+    "XK8"
+   ]
+  },
+  {
+   "name": "فولفو",
+   "aliases": [
+    "Volvo"
+   ],
+   "models": [
+    "850 Series",
+    "940 Series",
+    "960 Series",
+    "C30",
+    "C40",
+    "C70",
+    "EC40",
+    "EX30",
+    "EX30 CC",
+    "EX40",
+    "EX60",
+    "EX90",
+    "S40",
+    "S60",
+    "S60CC",
+    "S70",
+    "S80",
+    "S90",
+    "V40",
+    "V50",
+    "V60",
+    "V60CC",
+    "V70",
+    "V90",
+    "V90CC",
+    "XC40",
+    "XC60",
+    "XC70",
+    "XC90"
+   ]
+  },
+  {
+   "name": "جيب",
+   "aliases": [
+    "Jeep"
+   ],
+   "models": [
+    "Cherokee",
+    "Commander",
+    "Compass",
+    "Gladiator",
+    "Grand Cherokee",
+    "Grand Cherokee L",
+    "Grand Wagoneer",
+    "Grand Wagoneer L",
+    "Liberty",
+    "Patriot",
+    "Recon",
+    "Renegade",
+    "Wagoneer",
+    "Wagoneer L",
+    "Wagoneer S",
+    "Wrangler",
+    "Wrangler JK"
+   ]
+  },
+  {
+   "name": "دودج",
+   "aliases": [
+    "Dodge",
+    "دوج"
+   ],
+   "models": [
+    "Avenger",
+    "Caliber",
+    "Caravan",
+    "Challenger",
+    "Charger",
+    "Colt",
+    "Dakota",
+    "Dart",
+    "Durango",
+    "Grand Caravan",
+    "Hornet",
+    "Intrepid",
+    "Journey",
+    "Magnum",
+    "Neon",
+    "Nitro",
+    "Ram",
+    "Ram Van",
+    "Ram Wagon",
+    "Ramcharger",
+    "Spirit",
+    "Sprinter",
+    "Stealth",
+    "Stratus",
+    "Viper"
+   ]
+  },
+  {
+   "name": "رام",
+   "aliases": [
+    "Ram",
+    "RAM"
+   ],
+   "models": [
+    "1500",
+    "2500",
+    "3500",
+    "4000",
+    "4500",
+    "5500",
+    "ProMaster 1500",
+    "ProMaster 2500",
+    "ProMaster 3500",
+    "Promaster City"
+   ]
+  },
+  {
+   "name": "كرايسلر",
+   "aliases": [
+    "Chrysler",
+    "كرايزلر"
+   ],
+   "models": [
+    "200",
+    "300",
+    "300C",
+    "Aspen",
+    "Cirrus",
+    "Concorde",
+    "Crossfire",
+    "Grand Caravan",
+    "Grand Voyager",
+    "Intrepid",
+    "LeBaron",
+    "LHS",
+    "Neon",
+    "New Yorker",
+    "Pacifica",
+    "Prowler",
+    "PT Cruiser",
+    "Sebring",
+    "Stratus",
+    "Town and Country",
+    "Viper",
+    "Vision",
+    "Voyager"
+   ]
+  },
+  {
+   "name": "تسلا",
+   "aliases": [
+    "Tesla"
+   ],
+   "models": [
+    "Cybercab",
+    "Cybertruck",
+    "Model 3",
+    "Model S",
+    "Model X",
+    "Model Y",
+    "Roadster",
+    "Semi"
+   ]
+  },
+  {
+   "name": "سوزوكي",
+   "aliases": [
+    "Suzuki"
+   ],
+   "models": [
+    "Aerio",
+    "APV",
+    "Baleno",
+    "Celerio",
+    "Ciaz",
+    "Dzire",
+    "Eeco",
+    "Equator",
+    "Ertiga",
+    "Esteem",
+    "Forenza",
+    "Fronx",
+    "Grand Vitara",
+    "Grand Vitara XL-7",
+    "Jimny",
+    "Kizashi",
+    "Reno",
+    "S-Presso",
+    "Samurai",
+    "Sidekick",
+    "Sidekick Sport",
+    "Super Carry",
+    "Swift",
+    "SX4",
+    "Verona",
+    "Vitara",
+    "X-90",
+    "XL7"
+   ]
+  },
+  {
+   "name": "سوبارو",
+   "aliases": [
+    "Subaru"
+   ],
+   "models": [
+    "Ascent",
+    "B9 Tribeca",
+    "Baja",
+    "BRZ",
+    "Crosstrek",
+    "Forester",
+    "Impreza",
+    "Legacy",
+    "Outback",
+    "Solterra",
+    "SVX",
+    "Trailseeker",
+    "Uncharted",
+    "WRX",
+    "XV CrossTrek"
+   ]
+  },
+  {
+   "name": "إيسوزو",
+   "aliases": [
+    "Isuzu",
+    "ايسوزو",
+    "ايسوزي"
+   ],
+   "models": [
+    "Ascender",
+    "Axiom",
+    "D-Max",
+    "F-Series",
+    "FRR",
+    "FSR",
+    "FTR/FVR",
+    "H-Series",
+    "Hombre",
+    "i-280",
+    "i-290",
+    "i-350",
+    "i-370",
+    "MU-X",
+    "N-Series",
+    "NPR",
+    "NQR",
+    "NRR",
+    "Oasis",
+    "Rodeo",
+    "Trooper",
+    "VehiCross"
+   ]
+  },
+  {
+   "name": "همر",
+   "aliases": [
+    "Hummer",
+    "هامر"
+   ],
+   "models": [
+    "H1",
+    "H2",
+    "H3",
+    "H3T"
+   ]
+  },
+  {
+   "name": "فيات",
+   "aliases": [
+    "Fiat"
+   ],
+   "models": [
+    "124 Spider",
+    "500",
+    "500e",
+    "500L",
+    "500X",
+    "Ducato",
+    "Freemont"
+   ]
+  },
+  {
+   "name": "ألفا روميو",
+   "aliases": [
+    "Alfa Romeo",
+    "الفا روميو"
+   ],
+   "models": [
+    "164",
+    "4C",
+    "8C Competizione Spider",
+    "Giulia",
+    "Stelvio",
+    "Tonale"
+   ]
+  },
+  {
+   "name": "مازيراتي",
+   "aliases": [
+    "Maserati",
+    "مازراتي"
+   ],
+   "models": [
+    "Ghibli",
+    "Grancabrio",
+    "Granturismo",
+    "Grecale",
+    "Levante",
+    "MC20",
+    "MCPura",
+    "Quattroporte",
+    "Spyder"
+   ]
+  },
+  {
+   "name": "فيراري",
+   "aliases": [
+    "Ferrari",
+    "فراري"
+   ],
+   "models": [
+    "12Cilindri",
+    "296",
+    "296 Speciale",
+    "296 Speciale A",
+    "348 Spider",
+    "348 tb",
+    "348 ts",
+    "355 Berlinetta",
+    "355 GTS",
+    "355 Spider",
+    "360",
+    "430",
+    "456",
+    "456M",
+    "458",
+    "458 Italia",
+    "488",
+    "512 TR",
+    "550 Barchetta",
+    "550 Maranello",
+    "575M Maranello",
+    "599",
+    "599 GTB Fiorano",
+    "612 Scaglietti",
+    "812",
+    "849 Testarossa",
+    "Amalfi",
+    "California",
+    "California T",
+    "Challenge Stradale",
+    "Daytona SP3",
+    "Enzo",
+    "F12 Berlinetta",
+    "F12 Special Series",
+    "F12 tdf (Tour de France)",
+    "F355",
+    "F430",
+    "F50",
+    "F60 America",
+    "F8",
+    "F80",
+    "FF",
+    "GTC4Lusso",
+    "La Ferrari",
+    "Luce",
+    "Monza SP1/SP2",
+    "Portofino",
+    "Portofino M",
+    "Purosangue",
+    "Roma",
+    "SF90"
+   ]
+  },
+  {
+   "name": "لامبورغيني",
+   "aliases": [
+    "Lamborghini",
+    "لامبورجيني"
+   ],
+   "models": [
+    "Aventador",
+    "Diablo",
+    "Gallardo",
+    "Huracan",
+    "Murcielago",
+    "Revuelto",
+    "Temerario",
+    "Urus"
+   ]
+  },
+  {
+   "name": "بنتلي",
+   "aliases": [
+    "Bentley",
+    "بينتلي"
+   ],
+   "models": [
+    "Arnage",
+    "Azure",
+    "Bentayga",
+    "Brooklands",
+    "Continental",
+    "Flying Spur",
+    "Mulsanne",
+    "Turbo"
+   ]
+  },
+  {
+   "name": "رولز رويس",
+   "aliases": [
+    "Rolls-Royce",
+    "Rolls Royce",
+    "رولز رايز"
+   ],
+   "models": [
+    "Corniche",
+    "Cullinan",
+    "Dawn",
+    "Flying Spur",
+    "Ghost",
+    "Park Ward",
+    "Phantom",
+    "Silver Dawn",
+    "Silver Seraph",
+    "Silver Spirit",
+    "Silver Spur",
+    "Spectre",
+    "Wraith"
+   ]
+  },
+  {
+   "name": "أستون مارتن",
+   "aliases": [
+    "Aston Martin",
+    "استون مارتن"
+   ],
+   "models": [
+    "DB11",
+    "DB12",
+    "DB7",
+    "DB9",
+    "DBS",
+    "DBX",
+    "Rapide",
+    "V12 Vantage",
+    "V8 Vantage",
+    "Valhalla",
+    "Valiant",
+    "Valour",
+    "Vanquish",
+    "Vanquish Zagato",
+    "Vantage",
+    "Virage"
+   ]
+  },
+  {
+   "name": "مكلارين",
+   "aliases": [
+    "McLaren",
+    "ماكلارين"
+   ],
+   "models": [
+    "540C",
+    "570GT",
+    "570S",
+    "600LT",
+    "620R",
+    "625C",
+    "650S",
+    "675LT",
+    "720S",
+    "750S",
+    "765LT",
+    "Artura",
+    "Elva",
+    "GT",
+    "GTS",
+    "MP4-12C",
+    "P1",
+    "Senna",
+    "Senna GTR"
+   ]
+  },
+  {
+   "name": "بوجاتي",
+   "aliases": [
+    "Bugatti"
+   ],
+   "models": [
+    "Chiron",
+    "Chiron Pur Sport",
+    "Chiron Supersport",
+    "EB110",
+    "Mistral",
+    "Veyron"
+   ]
+  },
+  {
+   "name": "لوتس",
+   "aliases": [
+    "Lotus"
+   ],
+   "models": [
+    "2-Eleven",
+    "340R",
+    "Eagle",
+    "Eclat",
+    "Elan",
+    "Eletre",
+    "Eleven",
+    "Elise",
+    "Elite",
+    "Emira",
+    "Esprit",
+    "Europa",
+    "Evora",
+    "Exige",
+    "Monaco",
+    "Monza",
+    "Spa",
+    "Turbo Esprit"
+   ]
+  },
+  {
+   "name": "مايباخ",
+   "aliases": [
+    "Maybach"
+   ],
+   "models": [
+    "57",
+    "62"
+   ]
+  },
+  {
+   "name": "سمارت",
+   "aliases": [
+    "Smart"
+   ],
+   "models": [
+    "EQ Fortwo",
+    "Fortwo"
+   ]
+  },
+  {
+   "name": "لوسيد",
+   "aliases": [
+    "Lucid"
+   ],
+   "models": [
+    "Air",
+    "Gravity"
+   ]
+  },
+  {
+   "name": "ريفيان",
+   "aliases": [
+    "Rivian"
+   ],
+   "models": [
+    "EDV",
+    "R1S",
+    "R1T",
+    "R2",
+    "RCV"
+   ]
+  },
+  {
+   "name": "بولستار",
+   "aliases": [
+    "Polestar"
+   ],
+   "models": [
+    "Polestar 1",
+    "Polestar 2",
+    "Polestar 3",
+    "Polestar 4"
+   ]
+  },
+  {
+   "name": "بيوك",
+   "aliases": [
+    "Buick",
+    "بويك"
+   ],
+   "models": [
+    "Allure",
+    "Cascada",
+    "Century",
+    "Coachbuilder",
+    "Enclave",
+    "Encore",
+    "Encore GX",
+    "Envision",
+    "Envista",
+    "LaCrosse",
+    "LeSabre",
+    "Lucerne",
+    "Park Avenue",
+    "Rainier",
+    "Regal",
+    "Regal TourX",
+    "Rendezvous",
+    "Riviera",
+    "Roadmaster",
+    "Skylark",
+    "Terraza",
+    "Verano"
+   ]
+  },
+  {
+   "name": "ميركوري",
+   "aliases": [
+    "Mercury",
+    "مركوري"
+   ],
+   "models": [
+    "Cougar",
+    "Grand Marquis",
+    "Marauder",
+    "Mariner",
+    "Milan",
+    "Montego",
+    "Monterey",
+    "Mountaineer",
+    "Mystique",
+    "Sable",
+    "Tracer",
+    "Villager"
+   ]
+  },
+  {
+   "name": "بونتياك",
+   "aliases": [
+    "Pontiac"
+   ],
+   "models": [
+    "Aztek",
+    "Bonneville",
+    "Firebird",
+    "Firefly",
+    "G3",
+    "G5",
+    "G6",
+    "G8",
+    "Grand AM",
+    "Grand Prix",
+    "GTO",
+    "Matiz",
+    "Montana",
+    "Montana SV6",
+    "Pursuit",
+    "Solstice",
+    "Sunbird",
+    "Sunfire",
+    "Torrent",
+    "Trans Sport",
+    "Vibe",
+    "Wave"
+   ]
+  },
+  {
+   "name": "أولدزموبيل",
+   "aliases": [
+    "Oldsmobile",
+    "اولدزموبيل"
+   ],
+   "models": [
+    "Achieva",
+    "Alero",
+    "Aurora",
+    "Bravada",
+    "Cutlass",
+    "Cutlass Ciera",
+    "Cutlass Supreme",
+    "Eighty Eight (88)",
+    "Intrigue",
+    "LSS",
+    "Ninety Eight (98)",
+    "Regency",
+    "Silhouette"
+   ]
+  },
+  {
+   "name": "ساتورن",
+   "aliases": [
+    "Saturn"
+   ],
+   "models": [
+    "Astra",
+    "Aura",
+    "Ion",
+    "L200",
+    "L300",
+    "LS",
+    "LS1",
+    "LS2",
+    "LW1",
+    "LW2",
+    "LW200",
+    "LW300",
+    "Outlook",
+    "Relay",
+    "SC1",
+    "SC2",
+    "Sky",
+    "SL",
+    "SL1",
+    "SL2",
+    "SW1",
+    "SW2",
+    "Vue"
+   ]
+  },
+  {
+   "name": "ساب",
+   "aliases": [
+    "Saab"
+   ],
+   "models": [
+    "9-2X",
+    "9-3",
+    "9-4x",
+    "9-5",
+    "9-7X",
+    "900",
+    "9000"
+   ]
+  },
+  {
+   "name": "دايو",
+   "aliases": [
+    "Daewoo",
+    "دايوو"
+   ],
+   "models": [
+    "G2X",
+    "Lanos",
+    "Leganza",
+    "Nubira"
+   ]
+  },
+  {
+   "name": "جيلي",
+   "aliases": [
+    "Geely",
+    "جيلى",
+    "Emgrand",
+    "امجراند"
+   ],
+   "models": [
+    "Cityray",
+    "CK",
+    "Coolray",
+    "Emgrand",
+    "Emgrand 7",
+    "Emgrand 8",
+    "Emgrand GS",
+    "Emgrand GT",
+    "Emgrand X7",
+    "Emgrand X7 Sport",
+    "EX5",
+    "GC2",
+    "GC6",
+    "GC7",
+    "Geometry C",
+    "GX2",
+    "GX3",
+    "GX3 Pro",
+    "M9",
+    "Monjaro",
+    "Okavango",
+    "Preface",
+    "Starray",
+    "Tugella"
+   ]
+  },
+  {
+   "name": "شانجان",
+   "aliases": [
+    "Changan",
+    "شانقان",
+    "شانجن",
+    "تشانجان",
+    "Chana"
+   ],
+   "models": [
+    "Alsvin",
+    "Benni",
+    "CS15",
+    "CS35",
+    "CS35 Plus",
+    "CS55",
+    "CS55 Plus",
+    "CS75",
+    "CS75 Plus",
+    "CS85",
+    "CS85 Coupe",
+    "CS95",
+    "CX20",
+    "CX30",
+    "Eado",
+    "Eado DT",
+    "Eado EV",
+    "Eado Plus",
+    "Hunter",
+    "Raeton",
+    "UNI-K",
+    "UNI-S",
+    "UNI-T",
+    "UNI-V",
+    "V3",
+    "V7",
+    "X5 Plus"
+   ]
+  },
+  {
+   "name": "شيري",
+   "aliases": [
+    "Chery",
+    "شيرى",
+    "تشيري"
+   ],
+   "models": [
+    "A11 Windcloud",
+    "Arrizo 3",
+    "Arrizo 5",
+    "Arrizo 6",
+    "Arrizo 7",
+    "Arrizo 8",
+    "B11 Oriental Son",
+    "E5",
+    "Tiggo 3",
+    "Tiggo 4",
+    "Tiggo 5",
+    "Tiggo 7",
+    "Tiggo 7 Pro",
+    "Tiggo 8",
+    "Tiggo 8 Pro",
+    "Tiggo 8 Pro Max",
+    "Tiggo 9"
+   ]
+  },
+  {
+   "name": "هافال",
+   "aliases": [
+    "Haval",
+    "هافل"
+   ],
+   "models": [
+    "Dargo",
+    "H6",
+    "H9",
+    "Jolion",
+    "V7"
+   ]
+  },
+  {
+   "name": "جريت وول",
+   "aliases": [
+    "Great Wall",
+    "GWM",
+    "جريت وال",
+    "غريت وول"
+   ],
+   "models": [
+    "King Kong Poer",
+    "Poer",
+    "Wingle 5",
+    "Wingle 7"
+   ]
+  },
+  {
+   "name": "تانك",
+   "aliases": [
+    "Tank",
+    "GWM Tank"
+   ],
+   "models": [
+    "300",
+    "500",
+    "700"
+   ]
+  },
+  {
+   "name": "إم جي",
+   "aliases": [
+    "MG",
+    "ام جي",
+    "MG Motor"
+   ],
+   "models": [
+    "3 Hatchback",
+    "350",
+    "360",
+    "4 EV",
+    "5",
+    "550",
+    "6",
+    "7",
+    "750",
+    "8",
+    "Cyberster",
+    "GS",
+    "GT",
+    "HS",
+    "ONE",
+    "RX5",
+    "RX8",
+    "RX9",
+    "Whale",
+    "ZS"
+   ]
+  },
+  {
+   "name": "جاك",
+   "aliases": [
+    "JAC"
+   ],
+   "models": []
+  },
+  {
+   "name": "جي إيه سي",
+   "aliases": [
+    "GAC",
+    "جي اي سي",
+    "GAC Motor",
+    "Trumpchi"
+   ],
+   "models": [
+    "Aion Y Plus",
+    "Emkoo",
+    "Empow",
+    "Empow R",
+    "Empow S",
+    "Emzoom",
+    "Emzoom R",
+    "GA3",
+    "GA4",
+    "GA5",
+    "GA6",
+    "GA8",
+    "GN6",
+    "GN8",
+    "GS3",
+    "GS3 Emzoom",
+    "GS4",
+    "GS4 Max",
+    "GS5",
+    "GS7",
+    "GS8",
+    "GS8 Traveller",
+    "Hyptec HT",
+    "M8"
+   ]
+  },
+  {
+   "name": "جيتور",
+   "aliases": [
+    "Jetour"
+   ],
+   "models": [
+    "Dashing",
+    "F700",
+    "G700",
+    "T1",
+    "T2",
+    "X50",
+    "X70",
+    "X70 Plus",
+    "X90 Plus"
+   ]
+  },
+  {
+   "name": "بي واي دي",
+   "aliases": [
+    "BYD"
+   ],
+   "models": [
+    "Atto 3",
+    "Atto 8",
+    "F3",
+    "F5",
+    "F6",
+    "F7",
+    "Han",
+    "Qin Plus",
+    "Qin Pro",
+    "S6",
+    "Seal",
+    "Seal 6",
+    "Seal 7",
+    "Sealion 5",
+    "Sealion 7",
+    "Shark 6",
+    "Song Plus",
+    "Song Pro",
+    "Ti7"
+   ]
+  },
+  {
+   "name": "هونشي",
+   "aliases": [
+    "Hongqi",
+    "هونغ تشي",
+    "هونج تشي",
+    "Hong Qi"
+   ],
+   "models": [
+    "E-HS9",
+    "E-QM5",
+    "H5",
+    "H6",
+    "H7",
+    "H9",
+    "HS3",
+    "HS5",
+    "HS7",
+    "Ousado"
+   ]
+  },
+  {
+   "name": "إكسيد",
+   "aliases": [
+    "Exeed",
+    "اكسيد"
+   ],
+   "models": [
+    "ES",
+    "ET",
+    "LX",
+    "RX",
+    "TXL",
+    "VX"
+   ]
+  },
+  {
+   "name": "بستيون",
+   "aliases": [
+    "Bestune",
+    "بيستيون",
+    "Besturn"
+   ],
+   "models": [
+    "B70",
+    "B70s",
+    "T33",
+    "T77 Pro",
+    "T90",
+    "T99"
+   ]
+  },
+  {
+   "name": "دونغ فينغ",
+   "aliases": [
+    "Dongfeng",
+    "دونج فنج",
+    "دونغ فنغ",
+    "DFM"
+   ],
+   "models": [
+    "AX7",
+    "Mage",
+    "Shine",
+    "Shine Max"
+   ]
+  },
+  {
+   "name": "بايك",
+   "aliases": [
+    "BAIC",
+    "Beijing",
+    "BJ"
+   ],
+   "models": [
+    "A1 Hatchback",
+    "A1 Sedan",
+    "A5 Sedan",
+    "BJ30",
+    "BJ40",
+    "BJ40 Plus",
+    "BJ60",
+    "BJ80",
+    "D20",
+    "U5 Plus",
+    "X35",
+    "X55",
+    "X7"
+   ]
+  },
+  {
+   "name": "زيكر",
+   "aliases": [
+    "Zeekr"
+   ],
+   "models": [
+    "001",
+    "7X",
+    "9X",
+    "X"
+   ]
+  },
+  {
+   "name": "لينك آند كو",
+   "aliases": [
+    "Lynk & Co",
+    "Lynk&Co",
+    "لينك اند كو"
+   ],
+   "models": [
+    "01",
+    "03",
+    "03+",
+    "05",
+    "09"
+   ]
+  },
+  {
+   "name": "جايكو",
+   "aliases": [
+    "Jaecoo",
+    "جيكو"
+   ],
+   "models": [
+    "J7",
+    "J8"
+   ]
+  },
+  {
+   "name": "أومودا",
+   "aliases": [
+    "Omoda",
+    "اومودا"
+   ],
+   "models": [
+    "C5"
+   ]
+  },
+  {
+   "name": "بيجو",
+   "aliases": [
+    "Peugeot",
+    "بيجوت"
+   ],
+   "models": [
+    "2008",
+    "208",
+    "3008",
+    "301",
+    "308",
+    "408",
+    "5008",
+    "508",
+    "Boxer",
+    "e-2008",
+    "Landtrek",
+    "Partner",
+    "RCZ"
+   ]
+  },
+  {
+   "name": "رينو",
+   "aliases": [
+    "Renault",
+    "رينولت"
+   ],
+   "models": [
+    "Arkana",
+    "Duster",
+    "Express Van",
+    "Koleos",
+    "Megane",
+    "Megane RS",
+    "Symbol"
+   ]
+  },
+  {
+   "name": "ستروين",
+   "aliases": [
+    "Citroen",
+    "Citroën",
+    "سيتروين",
+    "سيتروان"
+   ],
+   "models": [
+    "C4",
+    "DS5"
+   ]
+  },
+  {
+   "name": "سكودا",
+   "aliases": [
+    "Skoda",
+    "شكودا"
+   ],
+   "models": [
+    "Kamiq",
+    "Karoq",
+    "Kodiaq",
+    "Kushaq",
+    "Octavia",
+    "Superb"
+   ]
+  },
+  {
+   "name": "أوبل",
+   "aliases": [
+    "Opel",
+    "اوبل",
+    "Vauxhall"
+   ],
+   "models": [
+    "Mokka"
+   ]
+  },
+  {
+   "name": "سانغ يونغ",
+   "aliases": [
+    "SsangYong",
+    "KGM",
+    "سانج يونج",
+    "KG Mobility"
+   ],
+   "models": [
+    "Actyon",
+    "Korando",
+    "Kyron",
+    "Rexton",
+    "Rodius",
+    "Tivoli"
+   ]
+  },
+  {
+   "name": "بروتون",
+   "aliases": [
+    "Proton"
+   ],
+   "models": [
+    "Gen-2"
+   ]
+  },
+  {
+   "name": "دايهاتسو",
+   "aliases": [
+    "Daihatsu",
+    "ديهاتسو"
+   ],
+   "models": [
+    "Gran Max Pickup",
+    "Gran Max Van",
+    "Materia",
+    "Sirion",
+    "Terios"
+   ]
+  },
+  {
+   "name": "كايي",
+   "aliases": [
+    "Kaiyi",
+    "كاي يي"
+   ],
+   "models": [
+    "E5",
+    "X3",
+    "X3 Pro",
+    "X3 Pro EV",
+    "X7"
+   ]
+  },
+  {
+   "name": "ساوايست",
+   "aliases": [
+    "Soueast",
+    "سوايست",
+    "ساوث ايست"
+   ],
+   "models": [
+    "DX7",
+    "S06",
+    "S07",
+    "S08",
+    "S08DM"
+   ]
+  },
+  {
+   "name": "ماكسوس",
+   "aliases": [
+    "Maxus",
+    "ماكسس",
+    "LDV"
+   ],
+   "models": [
+    "D60",
+    "D90",
+    "D90 Max",
+    "G10",
+    "G50",
+    "G50 Plus",
+    "G90",
+    "T60",
+    "V80"
+   ]
+  },
+  {
+   "name": "ديبال",
+   "aliases": [
+    "Deepal"
+   ],
+   "models": [
+    "S05",
+    "S07"
+   ]
+  },
+  {
+   "name": "ليب موتور",
+   "aliases": [
+    "Leapmotor",
+    "ليبموتور"
+   ],
+   "models": [
+    "B10",
+    "C10"
+   ]
+  },
+  {
+   "name": "إكس بنغ",
+   "aliases": [
+    "Xpeng",
+    "XPeng",
+    "اكس بينج"
+   ],
+   "models": [
+    "G6",
+    "G9",
+    "GX"
+   ]
+  },
+  {
+   "name": "فوتون",
+   "aliases": [
+    "Foton"
+   ],
+   "models": [
+    "SUP"
+   ]
+  },
+  {
+   "name": "ميتسوبيشي فوسو",
+   "aliases": [
+    "Mitsubishi Fuso",
+    "Fuso",
+    "فوسو"
+   ],
+   "models": [
+    "Canter",
+    "FA",
+    "FI",
+    "FJ",
+    "FO",
+    "FZ"
+   ]
+  },
+  {
+   "name": "هينو",
+   "aliases": [
+    "Hino"
+   ],
+   "models": [
+    "300 Series",
+    "500 Series"
+   ]
+  },
+  {
+   "name": "فورثينغ",
+   "aliases": [
+    "Forthing",
+    "فورثنج"
+   ],
+   "models": []
+  },
+  {
+   "name": "أشوك ليلاند",
+   "aliases": [
+    "Ashok Leyland",
+    "اشوك ليلاند"
+   ],
+   "models": []
+  }
+ ]
+}

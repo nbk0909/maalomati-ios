@@ -1,0 +1,56 @@
+name: Maalomati
+options:
+  bundleIdPrefix: com.ibrahim
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  PostgresNIO:
+    url: https://github.com/vapor/postgres-nio.git
+    from: "1.21.0"
+  SwiftNIO:
+    url: https://github.com/apple/swift-nio.git
+    from: "2.65.0"
+  SwiftNIOSSL:
+    url: https://github.com/apple/swift-nio-ssl.git
+    from: "2.27.0"
+  SwiftLog:
+    url: https://github.com/apple/swift-log.git
+    from: "1.5.0"
+targets:
+  Maalomati:
+    type: application
+    platform: iOS
+    sources:
+      - path: Maalomati
+    dependencies:
+      - package: PostgresNIO
+      - package: SwiftNIO
+        product: NIOCore
+      - package: SwiftNIO
+        product: NIOPosix
+      - package: SwiftNIOSSL
+        product: NIOSSL
+      - package: SwiftLog
+        product: Logging
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ibrahim.maalomati
+        PRODUCT_NAME: Maalomati
+        MARKETING_VERSION: "3.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+    info:
+      path: Maalomati/Info.plist
+      properties:
+        CFBundleDisplayName: معلوماتي
+        CFBundleDevelopmentRegion: ar
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: يستخدم التطبيق الكاميرا لقراءة البطاقة المدنية والجواز والرخصة.
+        NSPhotoLibraryUsageDescription: لاختيار صورة الوثيقة أو الصورة الشخصية.
+        NSFaceIDUsageDescription: لفتح التطبيق بالوجه.
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationQueriesSchemes: [whatsapp]

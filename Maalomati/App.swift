@@ -1,0 +1,413 @@
+import SwiftUI
+
+enum AppInfo {
+    static let name = "معلوماتي"
+    static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
+    static var versionText: String { "\(name) · الإصدار \(version)" }
+}
+
+enum Route: Hashable {
+    case people
+    case docs(DocKind)
+    case person(Int)
+    case document(DocKind, Int)
+    case vehicles
+    case vehicle(Int)
+    case expiring
+    case alerts
+    case users
+    case roles
+    case settings
+    case server
+    case personForm(Int?)
+    case docForm(DocKind, Int)
+    case vehicleForm(Int?, owner: Int?)
+    case userForm(AppUser?)
+    case roleForm(Role?)
+}
+
+@MainActor
+final class AppState: ObservableObject {
+    enum Phase { case starting, setup, connecting, failed, locked, login, home }
+
+    @Published var phase: Phase = .starting
+    @Published var message = ""
+    @Published var user: AppUser?
+    @Published var cryptoState: CryptoState = .off
+    @Published var path = NavigationPath()
+    @Published var dataVersion = 0
+    @Published var alertText: String?
+    @Published var toast: String?
+    @Published var drawerOpen = false
+    @Published var busy = false
+    @Published var snapshot = Snapshot()
+    @Published var loaded = false
+    @Published var loadError: String?
+
+    func can(_ code: String) -> Bool { user?.permissions.contains(code) ?? false }
+
+    func changed() {
+        dataVersion += 1
+        reload()
+    }
+
+    /// Reads all people and vehicles from the server and decrypts them on the device.
+    func reload() {
+        Task {
+            do {
+                let fresh = try await Store.snapshot()
+                snapshot = fresh
+                loaded = true
+                loadError = nil
+            } catch {
+                loadError = error.localizedDescription
+                loaded = true
+            }
+        }
+    }
+
+    func show(_ error: Error) { alertText = error.localizedDescription }
+
+    func flash(_ text: String) {
+        toast = text
+        Task {
+            try? await Task.sleep(nanoseconds: 1_600_000_000)
+            if toast == text { toast = nil }
+        }
+    }
+
+    func open(_ route: Route) {
+        drawerOpen = false
+        path = NavigationPath()
+        path.append(route)
+    }
+
+    func start() {
+        guard let url = Keychain.get("server_url"), let password = Keychain.get("server_password"), !url.isEmpty else {
+            phase = .setup
+            return
+        }
+        connect(url: url, password: password)
+    }
+
+    func connect(url: String, password: String) {
+        phase = .connecting
+        message = "جارٍ الاتصال بالسيرفر…"
+        Task {
+            do {
+                let config = try ServerConfig.parse(url: url, password: password)
+                let state = try await Store.connect(config)
+                cryptoState = state
+                phase = state == .locked ? .locked : .login
+                message = state == .off ? "متصل بالسيرفر (اتصال مشفّر)" : "متصل بالسيرفر · البيانات مشفّرة 🔒"
+            } catch {
+                phase = .failed
+                message = "تعذر الاتصال: " + error.localizedDescription
+            }
+        }
+    }
+
+    func logout() {
+        user = nil
+        snapshot = Snapshot()
+        loaded = false
+        path = NavigationPath()
+        drawerOpen = false
+        phase = .login
+    }
+
+    /// Runs a task with the busy cover; errors are shown in an alert.
+    func run<T>(_ work: @escaping () async throws -> T, then: @escaping (T) -> Void = { _ in }) {
+        busy = true
+        Task {
+            do {
+                let result = try await work()
+                busy = false
+                then(result)
+            } catch {
+                busy = false
+                show(error)
+            }
+        }
+    }
+}
+
+@main
+struct MaalomatiApp: App {
+    @StateObject private var app = AppState()
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environmentObject(app)
+                .environment(\.layoutDirection, .rightToLeft)
+                .environment(\.locale, Locale(identifier: "ar"))
+                .preferredColorScheme(.dark)
+                .tint(Theme.accentText)
+        }
+    }
+}
+
+struct RootView: View {
+    @EnvironmentObject var app: AppState
+
+    var body: some View {
+        ZStack {
+            Theme.bg.ignoresSafeArea()
+            switch app.phase {
+            case .starting:
+                ProgressView().onAppear { app.start() }
+            case .setup:
+                NavigationStack { ServerView(firstRun: true) }
+            case .connecting, .failed:
+                ConnectingView()
+            case .locked:
+                UnlockView()
+            case .login:
+                LoginView()
+            case .home:
+                MainView()
+            }
+            if app.busy {
+                Color.black.opacity(0.35).ignoresSafeArea()
+                ProgressView().controlSize(.large).tint(Theme.accentText)
+            }
+            if let toast = app.toast {
+                VStack {
+                    Spacer()
+                    Text(toast).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.onAccent)
+                        .padding(.horizontal, 18).padding(.vertical, 10)
+                        .background(Theme.accent).clipShape(Capsule())
+                        .padding(.bottom, 40)
+                }
+                .transition(.opacity)
+            }
+        }
+        .alert("تنبيه", isPresented: Binding(get: { app.alertText != nil }, set: { if !$0 { app.alertText = nil } })) {
+            Button("حسناً", role: .cancel) {}
+        } message: {
+            Text(app.alertText ?? "")
+        }
+    }
+}
+
+struct BrandHeader: View {
+    var body: some View {
+        VStack(spacing: 10) {
+            IconDot(icon: "person.text.rectangle.fill", color: Theme.onAccent, soft: Theme.accent, size: 76)
+            Text(AppInfo.name).font(.system(size: 28, weight: .bold)).foregroundStyle(Theme.text)
+            Text("الأفراد والوثائق والمركبات").font(.system(size: 14)).foregroundStyle(Theme.muted)
+        }
+        .padding(.top, 30)
+    }
+}
+
+struct ConnectingView: View {
+    @EnvironmentObject var app: AppState
+    @State private var showServer = false
+
+    var body: some View {
+        VStack(spacing: 20) {
+            BrandHeader()
+            if app.phase == .connecting { ProgressView().tint(Theme.accentText) }
+            Text(app.message).foregroundStyle(app.phase == .failed ? Theme.danger : Theme.muted)
+                .multilineTextAlignment(.center).padding(.horizontal)
+            if app.phase == .failed {
+                BigButton(title: "إعادة المحاولة", icon: "arrow.clockwise") { app.start() }
+                BigButton(title: "إعدادات الاتصال بالسيرفر", icon: "server.rack", kind: .ghost) { showServer = true }
+            }
+            Spacer()
+            Text(AppInfo.versionText).font(.system(size: 12)).foregroundStyle(Theme.muted)
+        }
+        .padding()
+        .sheet(isPresented: $showServer) { NavigationStack { ServerView(firstRun: true) }.environmentObject(app) }
+    }
+}
+
+struct UnlockView: View {
+    @EnvironmentObject var app: AppState
+    @State private var passphrase = ""
+    @State private var attempts = 0
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 18) {
+                BrandHeader()
+                CardBox(padding: 18) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Label("البيانات مشفّرة", systemImage: "lock.fill").font(.headline).foregroundStyle(Theme.accentText)
+                        Text("اكتب كلمة التشفير مرة وحدة على هذا الجهاز، ويبقى المفتاح محفوظاً في سلسلة مفاتيح الآيفون.")
+                            .font(.system(size: 14)).foregroundStyle(Theme.muted)
+                        TextInput(label: "كلمة التشفير", text: $passphrase, ltr: true, secure: true)
+                        BigButton(title: "فتح", icon: "lock.open") { unlock() }
+                    }
+                }
+                Text(app.message).font(.system(size: 13)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+            }
+            .padding()
+        }
+    }
+
+    private func unlock() {
+        let phrase = passphrase
+        guard !phrase.isEmpty else { return }
+        app.run({ try await Store.unlock(phrase) }) { ok in
+            if ok {
+                app.cryptoState = .unlocked
+                app.message = "متصل بالسيرفر · البيانات مشفّرة 🔒"
+                app.phase = .login
+            } else {
+                attempts += 1
+                passphrase = ""
+                app.alertText = "كلمة التشفير غير صحيحة. حاول مرة ثانية."
+            }
+        }
+    }
+}
+
+struct LoginView: View {
+    @EnvironmentObject var app: AppState
+    @State private var username = Keychain.get("login_username") ?? ""
+    @State private var password = ""
+    @State private var remember = Keychain.get("login_username") != nil
+    @State private var showServer = false
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 18) {
+                BrandHeader()
+                CardBox(padding: 18) {
+                    VStack(spacing: 14) {
+                        TextInput(label: "اسم المستخدم", text: $username, ltr: true)
+                        TextInput(label: "كلمة المرور", text: $password, ltr: true, secure: true)
+                        SwitchInput(label: "تذكّر اسم المستخدم على هذا الجهاز", isOn: $remember)
+                        BigButton(title: "دخول", icon: "arrow.left.to.line") { login() }
+                    }
+                }
+                Text(app.message).font(.system(size: 13)).foregroundStyle(Theme.success).multilineTextAlignment(.center)
+                BigButton(title: "إعدادات الاتصال بالسيرفر", icon: "server.rack", kind: .ghost) { showServer = true }
+                Text(AppInfo.versionText).font(.system(size: 12)).foregroundStyle(Theme.muted)
+            }
+            .padding()
+            .frame(maxWidth: 460)
+            .frame(maxWidth: .infinity)
+        }
+        .sheet(isPresented: $showServer) { NavigationStack { ServerView(firstRun: false) }.environmentObject(app) }
+    }
+
+    private func login() {
+        let name = username.trimmingCharacters(in: .whitespaces)
+        let pass = password
+        if name.isEmpty || pass.isEmpty {
+            app.alertText = "أدخل اسم المستخدم وكلمة المرور."
+            return
+        }
+        app.run({ try await Store.authenticate(name, pass) }) { user in
+            guard let user else {
+                app.alertText = "اسم المستخدم أو كلمة المرور غير صحيحة."
+                return
+            }
+            Keychain.set("login_username", remember ? name : nil)
+            password = ""
+            app.user = user
+            app.loaded = false
+            app.phase = .home
+            app.reload()
+        }
+    }
+}
+
+struct MenuItem: Identifiable {
+    let icon: String
+    let title: String
+    let permission: String
+    let route: Route
+    var id: String { title }
+
+    static let all: [MenuItem] = [
+        MenuItem(icon: "person.2.fill", title: "الأشخاص", permission: "persons.view", route: .people),
+        MenuItem(icon: DocKind.civilCard.icon, title: "البطاقات المدنية", permission: "persons.view", route: .docs(.civilCard)),
+        MenuItem(icon: DocKind.passport.icon, title: "الجوازات", permission: "persons.view", route: .docs(.passport)),
+        MenuItem(icon: DocKind.drivingLicense.icon, title: "رخص القيادة", permission: "persons.view", route: .docs(.drivingLicense)),
+        MenuItem(icon: "car.fill", title: "رخص المركبات", permission: "vehicles.view", route: .vehicles),
+        MenuItem(icon: "bell.fill", title: "التنبيهات", permission: "notifications.send", route: .alerts),
+        MenuItem(icon: "person.crop.circle", title: "المستخدمون", permission: "users.view", route: .users),
+        MenuItem(icon: "checkmark.shield", title: "الأدوار والصلاحيات", permission: "roles.view", route: .roles),
+        MenuItem(icon: "gearshape.fill", title: "الإعدادات", permission: "settings.edit", route: .settings),
+    ]
+}
+
+struct MainView: View {
+    @EnvironmentObject var app: AppState
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            NavigationStack(path: $app.path) {
+                HomeView()
+                    .navigationDestination(for: Route.self) { route in destination(route) }
+            }
+            if app.drawerOpen {
+                Color.black.opacity(0.45).ignoresSafeArea().onTapGesture { app.drawerOpen = false }
+                DrawerView().transition(.move(edge: .leading))
+            }
+        }
+        .animation(.easeOut(duration: 0.22), value: app.drawerOpen)
+    }
+
+    @ViewBuilder
+    func destination(_ route: Route) -> some View {
+        switch route {
+        case .people: PeopleView()
+        case .docs(let kind): DocumentListView(kind: kind)
+        case .person(let id): PersonDetailView(personId: id)
+        case .document(let kind, let id): DocumentDetailView(kind: kind, personId: id)
+        case .vehicles: VehiclesView()
+        case .vehicle(let id): VehicleDetailView(vehicleId: id)
+        case .expiring: ExpiringView()
+        case .alerts: AlertsView()
+        case .users: UsersView()
+        case .roles: RolesView()
+        case .settings: SettingsView()
+        case .server: ServerView(firstRun: false)
+        case .personForm(let id): PersonFormView(personId: id)
+        case .docForm(let kind, let id): DocumentFormView(kind: kind, personId: id)
+        case .vehicleForm(let id, let owner): VehicleFormView(vehicleId: id, ownerId: owner)
+        case .userForm(let user): UserFormView(user: user)
+        case .roleForm(let role): RoleFormView(role: role)
+        }
+    }
+}
+
+struct DrawerView: View {
+    @EnvironmentObject var app: AppState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 12) {
+                IconDot(icon: "person.text.rectangle.fill", color: Theme.onAccent, soft: Theme.accent, size: 44)
+                VStack(alignment: .leading) {
+                    Text(AppInfo.name).font(.system(size: 20, weight: .bold)).foregroundStyle(Theme.text)
+                    Text(app.user?.fullName ?? "").font(.system(size: 13)).foregroundStyle(Theme.muted)
+                }
+            }
+            .padding(.bottom, 14)
+            Button { app.drawerOpen = false; app.path = NavigationPath() } label: {
+                RowView(title: "لوحة التحكم", icon: "square.grid.2x2.fill", arrow: false)
+            }.buttonStyle(.plain)
+            ForEach(MenuItem.all.filter { app.can($0.permission) }) { item in
+                Button { app.open(item.route) } label: { RowView(title: item.title, icon: item.icon, arrow: false) }
+                    .buttonStyle(.plain)
+            }
+            Button { app.open(.server) } label: { RowView(title: "السيرفر", icon: "server.rack", arrow: false) }.buttonStyle(.plain)
+            Spacer()
+            Button { app.logout() } label: {
+                RowView(title: "خروج", icon: "rectangle.portrait.and.arrow.right", iconColors: (Theme.danger, Theme.dangerSoft), arrow: false)
+            }.buttonStyle(.plain)
+            Text(AppInfo.versionText).font(.system(size: 12)).foregroundStyle(Theme.muted).padding(.top, 6)
+        }
+        .padding(18)
+        .frame(width: 300)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(Theme.surface.ignoresSafeArea())
+    }
+}

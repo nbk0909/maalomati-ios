@@ -1,0 +1,46 @@
+name: Build IPA
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Maalomati.xcodeproj -scheme Maalomati -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee build.log | grep -E "error:|warning: unre|BUILD" || true
+          grep -E "error:" build.log | sort -u | head -45 | while IFS= read -r l; do echo "::error::${l#*/Maalomati/}"; done || true
+          if ! grep -q "BUILD SUCCEEDED" build.log; then
+            grep -iE "error|fatal|undefined|ld:|failed|Command .* failed|signal" build.log | grep -v "^export" | sort -u | tail -40 | while IFS= read -r l; do echo "::error::${l: -300}"; done || true
+            tail -15 build.log | while IFS= read -r l; do echo "::warning::${l: -300}"; done || true
+            exit 1
+          fi
+          test -f build/Build/Products/Release-iphoneos/Maalomati.app/Maalomati
+      - name: Package
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Maalomati.app Payload/
+          zip -qry Maalomati.ipa Payload
+          echo "::notice title=IPA::$(ls -la Maalomati.ipa | awk '{print $5}') bytes"
+          echo "::notice title=App files::$(ls Payload/Maalomati.app | tr '\n' ' ')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Maalomati-ipa
+          path: Maalomati.ipa
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest Maalomati.ipa --title "معلوماتي - آخر نسخة" --notes "Build ${{ github.run_number }}" --target ${{ github.sha }}
