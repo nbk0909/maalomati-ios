@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import LocalAuthentication
 
 enum AppInfo {
     static let name = "معلوماتي"
@@ -312,6 +313,7 @@ struct LoginView: View {
     @State private var remember = Keychain.get("login_username") != nil
     @State private var showServer = false
     @State private var showReset = false
+    @State private var triedSaved = false
 
     var body: some View {
         ScrollView {
@@ -321,8 +323,11 @@ struct LoginView: View {
                     VStack(spacing: 14) {
                         TextInput(label: "اسم المستخدم", text: $username, ltr: true)
                         TextInput(label: "كلمة المرور", text: $password, ltr: true, secure: true)
-                        SwitchInput(label: "تذكّر اسم المستخدم على هذا الجهاز", isOn: $remember)
+                        SwitchInput(label: "حفظ اسم المستخدم وكلمة المرور على هذا الجهاز", isOn: $remember)
                         BigButton(title: "دخول", icon: "arrow.left.to.line") { login() }
+                        if Keychain.get("login_password") != nil {
+                            BigButton(title: "دخول بالبصمة", icon: "faceid", kind: .secondary) { useSaved() }
+                        }
                         Button("نسيت كلمة المرور؟") { showReset = true }
                             .font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.accentText)
                     }
@@ -336,8 +341,27 @@ struct LoginView: View {
             .frame(maxWidth: .infinity)
         }
         .sheet(isPresented: $showServer) { NavigationStack { ServerView(firstRun: false) }.environmentObject(app) }
+        .onAppear {
+            if !triedSaved { triedSaved = true; useSaved() }
+        }
         .sheet(isPresented: $showReset) {
             NavigationStack { ResetPasswordView(username: username) { name in username = name } }.environmentObject(app)
+        }
+    }
+
+    /// The saved password stays in the iPhone Keychain; Face ID (or the passcode) is asked before it is used.
+    private func useSaved() {
+        guard Keychain.get("login_password") != nil, Keychain.get("login_username") != nil else { return }
+        let context = LAContext()
+        var error: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else { return }
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "الدخول إلى معلوماتي بالبيانات المحفوظة") { ok, _ in
+            DispatchQueue.main.async {
+                guard ok, let name = Keychain.get("login_username"), let saved = Keychain.get("login_password") else { return }
+                username = name
+                password = saved
+                login()
+            }
         }
     }
 
@@ -354,6 +378,7 @@ struct LoginView: View {
                 return
             }
             Keychain.set("login_username", remember ? name : nil)
+            Keychain.set("login_password", remember ? pass : nil)
             password = ""
             app.user = user
             app.loaded = false
@@ -505,6 +530,7 @@ struct ResetPasswordView: View {
         let pass = password
         app.run({ try await Store.resetPassword(username: name, newPassword: pass) }) { active in
             password = ""; confirm = ""
+            if (Keychain.get("login_username") ?? "").lowercased() == name.lowercased() { Keychain.set("login_password", nil) }
             onDone(name)
             dismiss()
             if active.isEmpty {

@@ -36,8 +36,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ibrahim.maalomati
         PRODUCT_NAME: Maalomati
-        MARKETING_VERSION: "3.0.4"
-        CURRENT_PROJECT_VERSION: "5"
+        MARKETING_VERSION: "3.0.5"
+        CURRENT_PROJECT_VERSION: "6"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
@@ -47,6 +47,8 @@ targets:
       path: Maalomati/Info.plist
       properties:
         CFBundleDisplayName: معلوماتي
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: ar
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
