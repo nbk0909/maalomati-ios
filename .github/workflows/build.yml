@@ -40,6 +40,9 @@ jobs:
           zip -qry Maalomati.ipa Payload
           echo "::notice title=IPA::$(ls -la Maalomati.ipa | awk '{print $5}') bytes"
           echo "::notice title=App files::$(ls Payload/Maalomati.app | tr '\n' ' ')"
+          ICON=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName" Payload/Maalomati.app/Info.plist || echo missing)
+          echo "::notice title=App icon::$ICON"
+          if [ "$ICON" != "AppIcon" ]; then echo "::error::App icon missing from Info.plist"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: Maalomati-ipa
