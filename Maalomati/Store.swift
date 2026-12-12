@@ -16,7 +16,7 @@ final class Vault {
     }
 
     static func bytes(_ base64: String?) throws -> Data? {
-        guard let base64, let data = Data(base64Encoded: base64) else { return nil }
+        guard let base64, let data = Data(base64Encoded: base64, options: .ignoreUnknownCharacters) else { return nil }
         return try Crypto.decryptBytes(data, key: key)
     }
 

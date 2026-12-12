@@ -152,34 +152,73 @@ struct SectionTitle: View {
 }
 
 /// Label / value rows of a detail page; empty values are left out.
+/// Each label sits beside its value on one centred line; two short items share a line.
 struct InfoSection: View {
     let title: String
     var icon: String?
     let rows: [(String, String, Color?)]
 
+    private typealias Item = (String, String, Color?)
+
+    private static func isShort(_ item: Item) -> Bool { item.0.count + item.1.count <= 22 && !item.0.isEmpty }
+
+    private static func lines(_ items: [Item]) -> [[Item]] {
+        var result: [[Item]] = []
+        var index = 0
+        while index < items.count {
+            let item = items[index]
+            if index + 1 < items.count, isShort(item), isShort(items[index + 1]) {
+                result.append([item, items[index + 1]])
+                index += 2
+            } else {
+                result.append([item])
+                index += 1
+            }
+        }
+        return result
+    }
+
     var body: some View {
         let shown = rows.filter { !$0.1.trimmingCharacters(in: .whitespaces).isEmpty }
+        let grouped = Self.lines(shown)
         VStack(alignment: .leading, spacing: 8) {
             SectionTitle(title: title, icon: icon)
             CardBox(padding: 0) {
                 if shown.isEmpty {
-                    Text("لا توجد بيانات").foregroundStyle(Theme.muted).padding(14)
+                    Text("لا توجد بيانات").foregroundStyle(Theme.muted).frame(maxWidth: .infinity).padding(14)
                 } else {
-                    ForEach(Array(shown.enumerated()), id: \.offset) { index, row in
-                        VStack(spacing: 4) {
-                            Text(row.0).font(.system(size: 13)).foregroundStyle(Theme.muted)
-                            Text(row.1).font(.system(size: 16, weight: .semibold)).foregroundStyle(row.2 ?? Theme.text)
-                                .multilineTextAlignment(.center)
-                                .textSelection(.enabled)
+                    ForEach(Array(grouped.enumerated()), id: \.offset) { index, line in
+                        HStack(spacing: 0) {
+                            ForEach(Array(line.enumerated()), id: \.offset) { cell, item in
+                                if cell > 0 { Divider().frame(height: 22).overlay(Theme.border.opacity(0.6)) }
+                                InfoCell(label: item.0, value: item.1, color: item.2)
+                            }
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.horizontal, 14)
                         .padding(.vertical, 11)
-                        if index < shown.count - 1 { Divider().overlay(Theme.border.opacity(0.5)) }
+                        if index < grouped.count - 1 { Divider().overlay(Theme.border.opacity(0.5)) }
                     }
                 }
             }
         }
+    }
+}
+
+struct InfoCell: View {
+    let label: String
+    let value: String
+    var color: Color?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            if !label.isEmpty {
+                Text(label + ":").font(.system(size: 13)).foregroundStyle(Theme.muted).fixedSize()
+            }
+            Text(value).font(.system(size: 15, weight: .semibold)).foregroundStyle(color ?? Theme.text)
+                .multilineTextAlignment(.center)
+                .textSelection(.enabled)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 10)
     }
 }
 
@@ -231,15 +270,18 @@ struct FieldBox<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        VStack(alignment: .center, spacing: 6) {
-            Text(label).font(.system(size: 13)).foregroundStyle(Theme.muted).frame(maxWidth: .infinity)
+        HStack(spacing: 8) {
+            Text(label).font(.system(size: 13)).foregroundStyle(Theme.muted)
+                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 96, alignment: .leading)
             content
-                .padding(.horizontal, 12)
-                .frame(minHeight: 46)
-                .background(Theme.field)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.border.opacity(0.7), lineWidth: 0.5))
+                .frame(maxWidth: .infinity)
         }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 46)
+        .background(Theme.field)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.border.opacity(0.7), lineWidth: 0.5))
     }
 }
 

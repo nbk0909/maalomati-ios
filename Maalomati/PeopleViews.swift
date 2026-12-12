@@ -448,10 +448,14 @@ struct PersonFormView: View {
                 photoSection
                 FormSection(title: "البيانات الأساسية", icon: "person") {
                     TextInput(label: "الرقم المدني *", text: $person.civilId, keyboard: .numberPad, ltr: true)
-                    TextInput(label: "الاسم الأول *", text: $person.firstName)
-                    TextInput(label: "الاسم الثاني", text: $person.secondName)
-                    TextInput(label: "الاسم الثالث", text: $person.thirdName)
-                    TextInput(label: "اسم العائلة", text: $person.lastName)
+                    HStack(spacing: 10) {
+                        TextInput(label: "الأول *", text: $person.firstName)
+                        TextInput(label: "الثاني", text: $person.secondName)
+                    }
+                    HStack(spacing: 10) {
+                        TextInput(label: "الثالث", text: $person.thirdName)
+                        TextInput(label: "العائلة", text: $person.lastName)
+                    }
                     TextInput(label: "الاسم الكامل (اختياري)", text: $person.fullName)
                     ChoiceInput(label: "الجنسية", value: $person.nationality, options: Lists.nationalities)
                     ChoiceInput(label: "الجنس", value: $person.gender, options: Lists.genders, freeText: false)

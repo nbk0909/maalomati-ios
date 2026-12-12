@@ -43,7 +43,7 @@ jobs:
           ICON=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName" Payload/Maalomati.app/Info.plist || echo missing)
           echo "::notice title=App icon::$ICON"
           VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Payload/Maalomati.app/Info.plist)
-          WANT=$(grep MARKETING_VERSION project.yml | sed -E 's/.*"(.*)".*/\1/')
+          WANT=$(grep 'MARKETING_VERSION: "' project.yml | sed -E 's/.*"(.*)".*/\1/')
           echo "::notice title=Version::$VER (project $WANT)"
           if [ "$VER" != "$WANT" ]; then echo "::error::Version in app ($VER) does not match project ($WANT)"; exit 1; fi
           if [ "$ICON" != "AppIcon" ]; then echo "::error::App icon missing from Info.plist"; exit 1; fi
