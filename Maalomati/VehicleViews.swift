@@ -65,10 +65,11 @@ struct VehicleDetailView: View {
                 let insuranceDays = Day.until(vehicle.insuranceExpiry)
                 VStack(alignment: .leading, spacing: 16) {
                     CardBox(padding: 16) {
-                        HStack(spacing: 14) {
+                        VStack(spacing: 10) {
                             IconDot(icon: "car.fill", color: colors.0, soft: colors.1, size: 56)
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .center, spacing: 6) {
                                 Text(vehicleTitle(vehicle)).font(.system(size: 20, weight: .bold)).foregroundStyle(Theme.text)
+                                    .multilineTextAlignment(.center)
                                 Text(vehicle.plate).font(.system(size: 18, weight: .semibold, design: .monospaced)).foregroundStyle(Theme.accentText)
                                 if license.expiryDate != nil {
                                     Chip(text: [Rules.status(expiry: license.expiryDate, current: license.status), Rules.daysText(days)]
@@ -76,6 +77,7 @@ struct VehicleDetailView: View {
                                 }
                             }
                         }
+                        .frame(maxWidth: .infinity)
                     }
                     InfoSection(title: "رخصة المركبة", icon: "doc.text", rows: [
                         ("رقم الرخصة", license.number, nil), ("نوع التسجيل", license.registrationType, nil),

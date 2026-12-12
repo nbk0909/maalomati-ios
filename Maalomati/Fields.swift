@@ -20,7 +20,7 @@ struct TextInput: View {
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .foregroundStyle(Theme.text)
-            .multilineTextAlignment(ltr ? .leading : .leading)
+            .multilineTextAlignment(.center)
             .environment(\.layoutDirection, ltr ? .leftToRight : .rightToLeft)
         }
     }
@@ -34,6 +34,7 @@ struct MultilineInput: View {
         FieldBox(label: label) {
             TextField("", text: $text, axis: .vertical)
                 .lineLimit(2...6)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.text)
                 .padding(.vertical, 10)
         }
@@ -68,10 +69,13 @@ struct ChoiceInput: View {
     var body: some View {
         FieldBox(label: label) {
             Button { open = true } label: {
-                HStack {
+                ZStack {
                     Text(value.isEmpty ? "—" : value).foregroundStyle(value.isEmpty ? Theme.muted : Theme.text)
-                    Spacer()
-                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.muted)
+                        .multilineTextAlignment(.center).padding(.horizontal, 22)
+                    HStack {
+                        Spacer()
+                        Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.muted)
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: 46)
                 .contentShape(Rectangle())
@@ -155,10 +159,12 @@ struct DateInput: View {
                 draft = Day.date(iso) ?? Date()
                 open = true
             } label: {
-                HStack {
+                ZStack {
                     Text(iso ?? "—").foregroundStyle(iso == nil ? Theme.muted : Theme.text).monospacedDigit()
-                    Spacer()
-                    Image(systemName: "calendar").foregroundStyle(Theme.muted)
+                    HStack {
+                        Spacer()
+                        Image(systemName: "calendar").foregroundStyle(Theme.muted)
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: 46)
                 .contentShape(Rectangle())

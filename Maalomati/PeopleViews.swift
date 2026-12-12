@@ -246,10 +246,11 @@ struct PersonDetailView: View {
         let vehicles = app.snapshot.vehicles(of: person.id)
         VStack(alignment: .leading, spacing: 16) {
             CardBox(padding: 16) {
-                HStack(alignment: .top, spacing: 14) {
+                VStack(spacing: 12) {
                     PersonPhoto(personId: person.id, name: person.fullName)
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .center, spacing: 6) {
                         Text(person.fullName).font(.system(size: 20, weight: .bold)).foregroundStyle(Theme.text)
+                            .multilineTextAlignment(.center)
                         Text("الرقم المدني").font(.system(size: 12)).foregroundStyle(Theme.muted)
                         Text(person.civilId).font(.system(size: 18, weight: .semibold, design: .monospaced))
                             .foregroundStyle(Theme.accentText).textSelection(.enabled)
@@ -257,8 +258,8 @@ struct PersonDetailView: View {
                             Chip(text: [status, Rules.daysText(Day.until(card.expiryDate))].filter { !$0.isEmpty }.joined(separator: " · "), colors: colors)
                         }
                     }
-                    Spacer(minLength: 0)
                 }
+                .frame(maxWidth: .infinity)
             }
             ContactButtons(phone: person.phone)
 
@@ -336,14 +337,16 @@ struct DocumentDetailView: View {
                 let (status, colors) = docStatus(doc)
                 VStack(alignment: .leading, spacing: 16) {
                     CardBox(padding: 16) {
-                        HStack(spacing: 14) {
+                        VStack(spacing: 10) {
                             IconDot(icon: kind.icon, color: colors.0, soft: colors.1, size: 54)
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .center, spacing: 6) {
                                 Text(kind.title).font(.system(size: 13)).foregroundStyle(Theme.muted)
                                 Text(person.fullName).font(.system(size: 19, weight: .bold)).foregroundStyle(Theme.text)
+                                    .multilineTextAlignment(.center)
                                 if doc.isRecorded { Chip(text: status, colors: colors) } else { Chip(text: "غير مسجل") }
                             }
                         }
+                        .frame(maxWidth: .infinity)
                     }
                     InfoSection(title: "بيانات \(kind.title)", icon: kind.icon, rows: docRows(kind, doc))
                     if app.can("persons.edit") {

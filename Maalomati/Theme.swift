@@ -166,13 +166,13 @@ struct InfoSection: View {
                     Text("لا توجد بيانات").foregroundStyle(Theme.muted).padding(14)
                 } else {
                     ForEach(Array(shown.enumerated()), id: \.offset) { index, row in
-                        HStack(alignment: .top) {
-                            Text(row.0).font(.system(size: 14)).foregroundStyle(Theme.muted)
-                            Spacer(minLength: 12)
-                            Text(row.1).font(.system(size: 15, weight: .semibold)).foregroundStyle(row.2 ?? Theme.text)
-                                .multilineTextAlignment(.trailing)
+                        VStack(spacing: 4) {
+                            Text(row.0).font(.system(size: 13)).foregroundStyle(Theme.muted)
+                            Text(row.1).font(.system(size: 16, weight: .semibold)).foregroundStyle(row.2 ?? Theme.text)
+                                .multilineTextAlignment(.center)
                                 .textSelection(.enabled)
                         }
+                        .frame(maxWidth: .infinity)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 11)
                         if index < shown.count - 1 { Divider().overlay(Theme.border.opacity(0.5)) }
@@ -231,8 +231,8 @@ struct FieldBox<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(.system(size: 13)).foregroundStyle(Theme.muted)
+        VStack(alignment: .center, spacing: 6) {
+            Text(label).font(.system(size: 13)).foregroundStyle(Theme.muted).frame(maxWidth: .infinity)
             content
                 .padding(.horizontal, 12)
                 .frame(minHeight: 46)
