@@ -9,6 +9,13 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Check encryption matches the laptop program
+        run: |
+          python3 Tests/crypto_ref.py make > "$RUNNER_TEMP/vectors.json"
+          swiftc -O Maalomati/Crypto.swift Tests/main.swift -o "$RUNNER_TEMP/cryptocheck"
+          "$RUNNER_TEMP/cryptocheck" "$RUNNER_TEMP/vectors.json" "$RUNNER_TEMP/swift_out.json"
+          python3 Tests/crypto_ref.py verify "$RUNNER_TEMP/vectors.json" "$RUNNER_TEMP/swift_out.json"
+          echo "::notice title=Encryption::iPhone and laptop encryption match"
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
