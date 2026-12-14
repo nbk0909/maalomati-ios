@@ -84,7 +84,7 @@ struct PeopleView: View {
 
     var body: some View {
         let shown = app.snapshot.persons.filter {
-            Rules.matches(search, $0.fullName, $0.civilId, $0.phone, $0.civilCard.number, $0.passport.number, $0.drivingLicense.number)
+            Rules.matches(search, $0.fullName, $0.civilId, $0.phone, $0.civilCard.number, $0.passport.number, $0.drivingLicense.number, $0.sponsor)
         }
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
@@ -303,6 +303,7 @@ struct PersonDetailView: View {
                 ("الاسم الأول", person.firstName, nil), ("الاسم الثاني", person.secondName, nil),
                 ("الاسم الثالث", person.thirdName, nil), ("اسم العائلة", person.lastName, nil),
                 ("الجنسية", person.nationality, nil), ("الجنس", person.gender, nil),
+                ("اسم الكفيل", Rules.needsSponsor(person.nationality) ? person.sponsor : "", nil),
                 ("تاريخ الميلاد", person.birthDate ?? "", nil), ("فصيلة الدم", person.bloodType, nil),
                 ("الهاتف", person.phone, nil), ("البريد الإلكتروني", person.email, nil),
             ])
@@ -348,7 +349,8 @@ struct DocumentDetailView: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    InfoSection(title: "بيانات \(kind.title)", icon: kind.icon, rows: docRows(kind, doc))
+                    InfoSection(title: "بيانات \(kind.title)", icon: kind.icon, rows: docRows(kind, doc) +
+                        (kind == .civilCard && Rules.needsSponsor(person.nationality) ? [("اسم الكفيل", person.sponsor, nil)] : []))
                     if app.can("persons.edit") {
                         NavigationLink(value: Route.docForm(kind, personId)) {
                             Label(doc.isRecorded ? "تعديل \(kind.title)" : "إضافة \(kind.title)", systemImage: "square.and.pencil")
@@ -458,6 +460,9 @@ struct PersonFormView: View {
                     }
                     TextInput(label: "الاسم الكامل (اختياري)", text: $person.fullName)
                     ChoiceInput(label: "الجنسية", value: $person.nationality, options: Lists.nationalities)
+                    if Rules.needsSponsor(person.nationality) {
+                        TextInput(label: "اسم الكفيل", text: $person.sponsor)
+                    }
                     ChoiceInput(label: "الجنس", value: $person.gender, options: Lists.genders, freeText: false)
                     DateInput(label: "تاريخ الميلاد", iso: $person.birthDate)
                     ChoiceInput(label: "فصيلة الدم", value: $person.bloodType, options: Lists.bloodTypes, freeText: false)
@@ -565,6 +570,7 @@ struct PersonFormView: View {
         set(result.lastName, &person.lastName)
         set(result.fullName, &person.fullName)
         set(result.nationality, &person.nationality)
+        set(result.sponsor, &person.sponsor)
         set(result.gender, &person.gender)
         set(result.bloodType, &person.bloodType)
         set(result.cardNumber, &person.civilCard.number)

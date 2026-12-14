@@ -145,6 +145,7 @@ struct Person: Identifiable, Equatable {
     var lastName = ""
     var fullName = ""
     var nationality = ""
+    var sponsor = ""  // اسم الكفيل (non-Kuwaitis)
     var gender = ""
     var birthDate: String?
     var phone = ""
@@ -302,6 +303,12 @@ enum Rules {
             for c in mapped where c.isLetter || c.isNumber { out.append(c) }
         }
         return out
+    }
+
+    /// Non-Kuwaitis carry a sponsor's name. An empty nationality is treated as not yet known (field hidden).
+    static func needsSponsor(_ nationality: String) -> Bool {
+        let key = normalize(nationality)
+        return !key.isEmpty && !key.hasPrefix("كويت") && key != "الكويت"
     }
 
     static func matches(_ term: String, _ values: String...) -> Bool {

@@ -172,6 +172,17 @@ actor Database {
         if let connection { try? await connection.close() }
         connection = nil
     }
+
+    /// Adds a text column that a newer version of the program uses, if the server does not have it yet.
+    /// ADD COLUMN IF NOT EXISTS with an empty default: existing rows and columns stay as they are.
+    func ensureTextColumn(_ table: String, _ column: String) async throws {
+        try await run { _ in }  // opens the connection and reads the column list
+        if columnTypes[table]?[column] != nil { return }
+        try await run { db in
+            _ = try await db.rows("ALTER TABLE \"\(table)\" ADD COLUMN IF NOT EXISTS \"\(column)\" TEXT DEFAULT ''")
+        }
+        columnTypes[table, default: [:]][column] = "text"
+    }
 }
 
 struct DBSession {

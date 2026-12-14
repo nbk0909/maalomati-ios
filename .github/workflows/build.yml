@@ -16,6 +16,10 @@ jobs:
           "$RUNNER_TEMP/cryptocheck" "$RUNNER_TEMP/vectors.json" "$RUNNER_TEMP/swift_out.json"
           python3 Tests/crypto_ref.py verify "$RUNNER_TEMP/vectors.json" "$RUNNER_TEMP/swift_out.json"
           echo "::notice title=Encryption::iPhone and laptop encryption match"
+      - name: Check civil-card reading (nationality, gender, sponsor)
+        run: |
+          swiftc Maalomati/Models.swift Maalomati/Lists.swift Maalomati/CardText.swift Tests/parser_main.swift -o "$RUNNER_TEMP/cardcheck"
+          "$RUNNER_TEMP/cardcheck"
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
