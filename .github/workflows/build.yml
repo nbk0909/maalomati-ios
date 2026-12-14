@@ -18,7 +18,7 @@ jobs:
           echo "::notice title=Encryption::iPhone and laptop encryption match"
       - name: Check civil-card reading (nationality, gender, sponsor)
         run: |
-          swiftc Maalomati/Models.swift Maalomati/Lists.swift Maalomati/CardText.swift Tests/parser_main.swift -o "$RUNNER_TEMP/cardcheck"
+          swiftc Maalomati/Models.swift Maalomati/Lists.swift Maalomati/CardText.swift Tests/parser/main.swift -o "$RUNNER_TEMP/cardcheck"
           "$RUNNER_TEMP/cardcheck"
       - name: Install XcodeGen
         run: brew install xcodegen

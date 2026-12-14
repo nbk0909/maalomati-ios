@@ -1,5 +1,5 @@
 // Checks that the civil-card reader fills nationality, gender and sponsor from sample OCR rows.
-// Built on the CI runner with: swiftc Maalomati/Models.swift Maalomati/Lists.swift Maalomati/CardText.swift Tests/parser_main.swift
+// Built on the CI runner with: swiftc Maalomati/Models.swift Maalomati/Lists.swift Maalomati/CardText.swift Tests/parser/main.swift
 import Foundation
 
 var failures = 0
