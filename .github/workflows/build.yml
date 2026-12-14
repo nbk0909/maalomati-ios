@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel  # macOS arm64 runners were not being assigned (GitHub capacity, Dec 14 2026)
     steps:
       - uses: actions/checkout@v4
       - name: Check encryption matches the laptop program
