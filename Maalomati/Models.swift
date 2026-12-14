@@ -146,6 +146,7 @@ struct Person: Identifiable, Equatable {
     var fullName = ""
     var nationality = ""
     var sponsor = ""  // اسم الكفيل (non-Kuwaitis)
+    var occupation = ""  // المهنة، من ظهر البطاقة المدنية
     var gender = ""
     var birthDate: String?
     var phone = ""
@@ -309,6 +310,16 @@ enum Rules {
     static func needsSponsor(_ nationality: String) -> Bool {
         let key = normalize(nationality)
         return !key.isEmpty && !key.hasPrefix("كويت") && key != "الكويت"
+    }
+
+    static func isKuwaiti(_ nationality: String) -> Bool {
+        let key = normalize(nationality)
+        return key.hasPrefix("كويت") || key == "الكويت"
+    }
+
+    /// The sponsor is shown for non-Kuwaitis, and also when one was read from the card before the nationality was known.
+    static func showsSponsor(_ nationality: String, _ sponsor: String) -> Bool {
+        !isKuwaiti(nationality) && (needsSponsor(nationality) || !sponsor.trimmingCharacters(in: .whitespaces).isEmpty)
     }
 
     static func matches(_ term: String, _ values: String...) -> Bool {

@@ -24,6 +24,10 @@ struct ScanResult {
     var plot = ""
     var paci = ""
     var sponsor = ""
+    var occupation = ""
+    var floor = ""
+    var unit = ""
+    var housingType = ""
 #if canImport(UIKit)
     var face: UIImage?
 #else
@@ -42,15 +46,16 @@ struct ScanResult {
         if birthDate == nil { birthDate = other.birthDate }
         if expiryDate == nil { expiryDate = other.expiryDate }
         pick(&area, other.area); pick(&block, other.block); pick(&street, other.street); pick(&plot, other.plot); pick(&paci, other.paci)
-        pick(&sponsor, other.sponsor)
+        pick(&sponsor, other.sponsor); pick(&occupation, other.occupation)
+        pick(&floor, other.floor); pick(&unit, other.unit); pick(&housingType, other.housingType)
         if face == nil { face = other.face }
         notes += other.notes
     }
 
     var summary: [(String, String)] {
         [("الرقم المدني", civilId), ("الرقم المسلسل", cardNumber), ("الاسم", fullName), ("الاسم بالإنجليزي", nameEnglish),
-         ("الجنسية", nationality), ("الجنس", gender), ("اسم الكفيل", sponsor), ("تاريخ الميلاد", birthDate ?? ""), ("انتهاء البطاقة", expiryDate ?? ""),
-         ("فصيلة الدم", bloodType), ("المنطقة", area), ("القطعة", block), ("الشارع", street), ("القسيمة", plot), ("الرقم الآلي", paci)]
+         ("الجنسية", nationality), ("الجنس", gender), ("اسم الكفيل", sponsor), ("المهنة", occupation), ("تاريخ الميلاد", birthDate ?? ""), ("انتهاء البطاقة", expiryDate ?? ""),
+         ("فصيلة الدم", bloodType), ("المنطقة", area), ("القطعة", block), ("الشارع", street), ("القسيمة", plot), ("الدور", floor), ("نوع السكن", housingType), ("الوحدة", unit), ("الرقم الآلي", paci)]
             .filter { !$0.1.isEmpty }
     }
 }
@@ -251,7 +256,7 @@ enum CardParser {
 
     static func normAr(_ text: String) -> String {
         let map: [Character: Character] = ["ة": "ه", "أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ؤ": "و", "ئ": "ي"]
-        return String(text.map { map[$0] ?? $0 })
+        return String(text.filter { $0 != "ـ" }.map { map[$0] ?? $0 })  // tatweel stretches labels such as «العنـــوان»
     }
 
     static func arabicWords(_ text: String) -> [String] {
@@ -444,7 +449,29 @@ enum CardParser {
         return latin.joined(separator: " ")
     }
 
-    static let fieldLabels: [String] = ["الاسم", "الجنسيه", "الجنس", "الميلاد", "الانتهاء", "المدني", "الجواز", "الكفيل", "الاصدار", "فصيله"]
+    static let fieldLabels: [String] = ["الاسم", "الجنسيه", "الجنس", "الميلاد", "الانتهاء", "المدني", "الجواز", "الكفيل", "الاصدار", "فصيله",
+                                        "المهنه", "العنوان", "القطعه", "قسيمه", "الدور", "الوحده", "الالي", "المسلسل"]
+
+    /// «المهنة: مساح ارضيات / مباني» — the text after the label, without stray numbers read from beside it.
+    static func occupationValue(_ row: String) -> String? {
+        let text = row.filter { $0 != "ـ" }
+        guard let range = text.range(of: "المهن[ةه]", options: .regularExpression) else { return nil }
+        var rest = String(text[range.upperBound...])
+        for stop in ["فصيل[ةه]", "الرقم", "المدني"] {
+            if let r = rest.range(of: stop, options: .regularExpression) { rest = String(rest[..<r.lowerBound]) }
+        }
+        rest = rest.replacingOccurrences(of: "[0-9٠-٩:：]", with: " ", options: .regularExpression)
+        return rest.split(separator: " ").joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: " /-"))
+    }
+
+    /// The line printed under the occupation on the back: the employer (the sponsor of a non-Kuwaiti).
+    static func employerLine(_ row: String) -> String? {
+        if hasLabel(row) || row.contains(":") { return nil }
+        let words = arabicWords(row)
+        let digits = row.filter(\.isNumber).count
+        guard words.count >= 2, digits <= 2 else { return nil }
+        return words.joined(separator: " ")
+    }
 
     /// A row that is itself a field label (so it is not the value of the row above it).
     static func hasLabel(_ row: String) -> Bool {
@@ -481,6 +508,23 @@ enum CardParser {
                 r.sponsor = sponsorValue(row)
                 if r.sponsor.isEmpty, let next { r.sponsor = sponsorValue(next) }
             }
+            if r.occupation.isEmpty, let value = occupationValue(row) {
+                var lineAfter = index + 1
+                if value.isEmpty, let next {  // value printed on the next row
+                    r.occupation = occupationValue("المهنة " + next) ?? ""
+                    lineAfter += 1
+                } else {
+                    r.occupation = value
+                }
+                if r.sponsor.isEmpty, lineAfter < rows.count, let employer = employerLine(rows[lineAfter]) {
+                    r.sponsor = employer
+                }
+            }
+            if r.floor.isEmpty, let v = firstMatch("(?:^|\\s)الدور\\s*[:：]?\\s*(\\d{1,3})", in: n) { r.floor = v }
+            if r.unit.isEmpty, let v = firstMatch("(?:^|\\s)الرقم\\s*[:：]\\s*(\\d{1,5})", in: n) { r.unit = v }
+            if r.housingType.isEmpty, let v = firstMatch("الوحده\\s*[:：]?\\s*([\\u0600-\\u06FF]+)", in: n) {
+                r.housingType = Lists.housingTypes.first { Rules.normalize($0) == Rules.normalize(v) } ?? v
+            }
             if r.fullName.isEmpty, n.hasPrefix("الاسم") || arabicWords(row).first.map({ normAr($0) == "الاسم" }) == true {
                 let words = arabicWords(row).filter { !labelWords.contains(normAr($0)) }
                 if words.count >= 2 {
@@ -510,6 +554,11 @@ enum CardParser {
                 for size in stride(from: min(words.count, 3), through: 1, by: -1) {
                     let (area, _) = Catalog.resolveArea(words.prefix(size).joined(separator: " "))
                     if !area.isEmpty { r.area = area; break }
+                }
+                if r.area.isEmpty {  // not in the area list: keep the words up to the next label, e.g. «خيطان» in «العنوان: خيطان القطعة:6»
+                    let stops: Set<String> = ["القطعه", "قطعه", "الشارع", "شارع", "الجاده", "جاده", "قسيمه", "القسيمه"]
+                    let kept = words.prefix { !stops.contains($0) }.prefix(3)
+                    r.area = kept.joined(separator: " ")
                 }
             }
             if r.bloodType.isEmpty, n.contains("فصيله") {

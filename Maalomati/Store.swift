@@ -53,7 +53,7 @@ enum Store {
         "id", "civil_id", "first_name", "second_name", "third_name", "last_name", "full_name", "nationality", "gender",
         "birth_date", "phone", "email", "address", "address_governorate", "address_area", "address_block", "address_street",
         "address_avenue", "address_plot", "address_floor", "address_unit", "address_paci", "blood_type", "housing_type", "notes",
-        "sponsor_name",
+        "sponsor_name", "occupation",
     ]
     static let vehicleColumns = [
         "id", "owner_person_id", "plate_number", "make", "model", "vehicle_year", "color", "chassis_number",
@@ -326,6 +326,7 @@ enum Store {
                 p.fullName = try Vault.text(row["full_name"])
                 p.nationality = try Vault.text(row["nationality"])
                 p.sponsor = try Vault.text(row["sponsor_name"])
+                p.occupation = try Vault.text(row["occupation"])
                 p.gender = try Vault.text(row["gender"])
                 p.birthDate = try Vault.date(row["birth_date"])
                 p.phone = try Vault.text(row["phone"])
@@ -444,7 +445,8 @@ enum Store {
             ("last_name", try Vault.sealText(t(input.lastName))),
             ("full_name", try Vault.sealText(full)),
             ("nationality", try Vault.sealText(t(input.nationality))),
-            ("sponsor_name", try Vault.sealText(Rules.needsSponsor(input.nationality) ? t(input.sponsor) : "")),
+            ("sponsor_name", try Vault.sealText(Rules.isKuwaiti(input.nationality) ? "" : t(input.sponsor))),
+            ("occupation", try Vault.sealText(t(input.occupation))),
             ("gender", try Vault.sealText(t(input.gender))),
             ("birth_date", try Vault.sealDate(input.birthDate)),
             ("phone", try Vault.sealText(t(input.phone))),
@@ -467,9 +469,12 @@ enum Store {
         for kind in documents { docValueSets[kind] = try docValues(kind, input.doc(kind)) }
         var photoValue: DBValue = .bytes(nil)
         if case .set(let data) = photo { photoValue = try Vault.sealBytes(data) }
-        if Rules.needsSponsor(input.nationality) && !t(input.sponsor).isEmpty {
-            // first sponsor name: add the empty column «sponsor_name» (existing rows are not touched)
+        // first sponsor name / occupation: add the empty column (existing rows are not touched)
+        if !Rules.isKuwaiti(input.nationality) && !t(input.sponsor).isEmpty {
             try await Database.shared.ensureTextColumn("persons", "sponsor_name")
+        }
+        if !t(input.occupation).isEmpty {
+            try await Database.shared.ensureTextColumn("persons", "occupation")
         }
         let insertValues = values + [("created_at", .text(now))]
         let updateValues = values

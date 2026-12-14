@@ -3,12 +3,16 @@
 import Foundation
 
 var failures = 0
-func expect(_ name: String, _ rows: [String], nationality: String? = nil, gender: String? = nil, sponsor: String? = nil) {
+func expect(_ name: String, _ rows: [String], nationality: String? = nil, gender: String? = nil, sponsor: String? = nil,
+            occupation: String? = nil, fields: [(String, String)] = []) {
     let r = CardParser.parse(rows)
     var problems: [String] = []
     if let nationality, r.nationality != nationality { problems.append("nationality «\(r.nationality)» != «\(nationality)»") }
     if let gender, r.gender != gender { problems.append("gender «\(r.gender)» != «\(gender)»") }
     if let sponsor, r.sponsor != sponsor { problems.append("sponsor «\(r.sponsor)» != «\(sponsor)»") }
+    if let occupation, r.occupation != occupation { problems.append("occupation «\(r.occupation)» != «\(occupation)»") }
+    let got = Dictionary(r.summary, uniquingKeysWith: { a, _ in a })
+    for (key, want) in fields where got[key, default: ""] != want { problems.append("\(key) «\(got[key, default: ""])» != «\(want)»") }
     if problems.isEmpty {
         print("ok   \(name)")
     } else {
@@ -72,6 +76,30 @@ expect("Kuwaiti male (unchanged)", [
 expect("Month name is not a nationality", [
     "Expiry 12 MAR 2027",
 ], nationality: "")
+
+// Back of a non-Kuwaiti civil card, laid out like a real one (made-up values), employer line under the occupation
+let back = [
+    "الرقم المدني: 290010100002 فصيلة الدم:",
+    "المهنة: مساح ارضيات / مباني 18",
+    "شركه المثال للمقاولات العامه للمباني",
+    "العنـــــوان: الفروانيه القطعة:3",
+    "قسيمة: 52 الوحدة:شقه الرقم:11",
+    "الـــــدور: 2 الرقم الآلي: 10000001",
+    "المسلسل: Serial No:",
+]
+expect("Card back: occupation, employer, address", back,
+       sponsor: "شركه المثال للمقاولات العامه للمباني", occupation: "مساح ارضيات / مباني",
+       fields: [("الرقم المدني", "290010100002"), ("المنطقة", "الفروانيه"), ("القطعة", "3"), ("القسيمة", "52"),
+                ("الدور", "2"), ("الوحدة", "11"), ("نوع السكن", "شقة"), ("الرقم الآلي", "10000001"), ("فصيلة الدم", "")])
+
+// Same card read with the number in front of the occupation and the value on its own row
+expect("Card back: occupation value on the next row", [
+    "الرقم المدني: 290010100002",
+    "18 المهنة:",
+    "مساح ارضيات / مباني",
+    "شركه المثال للمقاولات العامه للمباني",
+    "العنوان: الفروانيه القطعة:3",
+], sponsor: "شركه المثال للمقاولات العامه للمباني", occupation: "مساح ارضيات / مباني")
 
 if failures > 0 {
     print("\(failures) card-reading check(s) failed")
