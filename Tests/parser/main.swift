@@ -101,6 +101,16 @@ expect("Card back: occupation value on the next row", [
     "العنوان: الفروانيه القطعة:3",
 ], sponsor: "شركه المثال للمقاولات العامه للمباني", occupation: "مساح ارضيات / مباني")
 
+// Front then back, merged as the app does when both sides are scanned
+do {
+    var front = CardParser.parse(["Civil ID No 285010100001", "Nationality LKA الجنسية سريلانكا", "Sex F الجنس أنثى"])
+    front.merge(CardParser.parse(back))
+    let ok = front.nationality == "سريلانكي" && front.gender == "أنثى" && front.occupation == "مساح ارضيات / مباني"
+        && front.sponsor == "شركه المثال للمقاولات العامه للمباني" && front.civilId == "285010100001"
+    print(ok ? "ok   Front + back merged" : "FAIL Front + back merged: \(front.summary)")
+    if !ok { failures += 1 }
+}
+
 if failures > 0 {
     print("\(failures) card-reading check(s) failed")
     exit(1)
