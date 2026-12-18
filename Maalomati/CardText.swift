@@ -28,6 +28,7 @@ struct ScanResult {
     var floor = ""
     var unit = ""
     var housingType = ""
+    var passport: PassportScan?  // set when a passport data page was read
 #if canImport(UIKit)
     var face: UIImage?
 #else
@@ -49,10 +50,15 @@ struct ScanResult {
         pick(&sponsor, other.sponsor); pick(&occupation, other.occupation)
         pick(&floor, other.floor); pick(&unit, other.unit); pick(&housingType, other.housingType)
         if face == nil { face = other.face }
+        if let more = other.passport {
+            if passport == nil { passport = more } else { passport!.merge(more) }
+        }
         notes += other.notes
     }
 
-    var summary: [(String, String)] {
+    var summary: [(String, String)] { personSummary + (passport?.summary.map { ("الجواز: " + $0.0, $0.1) } ?? []) }
+
+    var personSummary: [(String, String)] {
         [("الرقم المدني", civilId), ("الرقم المسلسل", cardNumber), ("الاسم", fullName), ("الاسم بالإنجليزي", nameEnglish),
          ("الجنسية", nationality), ("الجنس", gender), ("اسم الكفيل", sponsor), ("المهنة", occupation), ("تاريخ الميلاد", birthDate ?? ""), ("انتهاء البطاقة", expiryDate ?? ""),
          ("فصيلة الدم", bloodType), ("المنطقة", area), ("القطعة", block), ("الشارع", street), ("القسيمة", plot), ("الدور", floor), ("نوع السكن", housingType), ("الوحدة", unit), ("الرقم الآلي", paci)]

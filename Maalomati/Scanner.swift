@@ -9,7 +9,12 @@ import VisionKit
 enum CardReader {
     /// Rows of text, top to bottom; pieces on the same line are joined right to left.
     static func recognize(_ image: UIImage) async -> [String] {
-        guard let cgImage = image.cgImage else { return [] }
+        await recognizeBoth(image).rtl
+    }
+
+    /// The same rows twice: pieces joined right to left (Arabic labels) and left to right (passport lower lines, English).
+    static func recognizeBoth(_ image: UIImage) async -> (rtl: [String], ltr: [String]) {
+        guard let cgImage = image.cgImage else { return ([], []) }
         return await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 let request = VNRecognizeTextRequest()
@@ -24,12 +29,12 @@ enum CardReader {
                     guard let text = obs.topCandidates(1).first?.string else { return nil }
                     return (text, obs.boundingBox)
                 }
-                continuation.resume(returning: groupRows(items))
+                continuation.resume(returning: (groupRows(items), groupRows(items, rightToLeft: false)))
             }
         }
     }
 
-    static func groupRows(_ items: [(String, CGRect)]) -> [String] {
+    static func groupRows(_ items: [(String, CGRect)], rightToLeft: Bool = true) -> [String] {
         var rows: [[(String, CGRect)]] = []
         for item in items.sorted(by: { $0.1.midY > $1.1.midY }) {
             if let index = rows.firstIndex(where: { row in
@@ -42,7 +47,7 @@ enum CardReader {
             }
         }
         return rows.map { row in
-            row.sorted { $0.1.minX > $1.1.minX }.map(\.0).joined(separator: " ")
+            row.sorted { rightToLeft ? $0.1.minX > $1.1.minX : $0.1.minX < $1.1.minX }.map(\.0).joined(separator: " ")
         }
     }
 
@@ -74,10 +79,27 @@ enum CardReader {
         }
     }
 
-    static func read(_ image: UIImage) async -> ScanResult {
-        let rows = await recognize(image)
+    /// `passportOnly`: the picture is a passport page (the passport's own page), so it is read as one even without its lower lines.
+    static func read(_ image: UIImage, passportOnly: Bool = false) async -> ScanResult {
+        let both = await recognizeBoth(image)
+        let rows = both.rtl
         var result = CardParser.parse(rows)
-        if !result.civilId.isEmpty || !result.fullName.isEmpty, let face = await face(in: image) {
+        let passport = PassportParser.parse(rows, ltrRows: both.ltr)
+        let isCard = CardParser.parseTD1(rows) != nil || CardParser.parseTD1(both.ltr) != nil
+        if (passport.fromMRZ && !isCard) || (passportOnly && !passport.isEmpty) {
+            // a passport page: keep only the person's details from the printed text, the rest comes from the passport
+            var page = ScanResult()
+            page.civilId = result.civilId
+            page.firstName = result.firstName; page.secondName = result.secondName
+            page.thirdName = result.thirdName; page.lastName = result.lastName; page.fullName = result.fullName
+            page.nationality = passport.nationality.isEmpty ? result.nationality : passport.nationality
+            page.gender = passport.gender.isEmpty ? result.gender : passport.gender
+            page.birthDate = passport.birthDate ?? result.birthDate
+            page.nameEnglish = passport.nameEnglish
+            page.passport = passport
+            result = page
+        }
+        if !result.civilId.isEmpty || !result.fullName.isEmpty || result.passport != nil, let face = await face(in: image) {
             result.face = face
         }
         return result
@@ -136,6 +158,7 @@ struct DocumentCamera: UIViewControllerRepresentable {
 }
 
 struct CardScannerView: View {
+    var passport = false  // opened from the passport page
     let onApply: (ScanResult) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var showCamera = false
@@ -149,13 +172,15 @@ struct CardScannerView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     CardBox(padding: 16) {
                         VStack(alignment: .leading, spacing: 10) {
-                            Label("قراءة البطاقة المدنية", systemImage: "camera.viewfinder").font(.headline).foregroundStyle(Theme.accentText)
-                            Text("صوّر الوجه الأمامي ثم الخلفي في نفس المرة. القراءة تتم على الجهاز فقط، ولا يُحفظ شيء حتى تراجع البيانات وتضغط حفظ.")
+                            Label(passport ? "قراءة جواز السفر" : "قراءة البطاقة المدنية", systemImage: "camera.viewfinder").font(.headline).foregroundStyle(Theme.accentText)
+                            Text(passport
+                                 ? "صوّر صفحة البيانات في الجواز (صفحة الصورة) كاملة مع السطرين السفليين. إذا كان تاريخ الإصدار في صفحة أخرى صوّرها معها في نفس المرة. القراءة تتم على الجهاز فقط، ولا يُحفظ شيء حتى تراجع البيانات وتضغط حفظ."
+                                 : "صوّر الوجه الأمامي ثم الخلفي في نفس المرة، أو صفحة بيانات الجواز. القراءة تتم على الجهاز فقط، ولا يُحفظ شيء حتى تراجع البيانات وتضغط حفظ.")
                                 .font(.system(size: 13)).foregroundStyle(Theme.muted)
                             if VNDocumentCameraViewController.isSupported {
                                 BigButton(title: "فتح الكاميرا", icon: "camera") { showCamera = true }
                             }
-                            PhotosPicker(selection: $items, maxSelectionCount: 2, matching: .images) {
+                            PhotosPicker(selection: $items, maxSelectionCount: 3, matching: .images) {
                                 Label("اختيار صور من الألبوم", systemImage: "photo.on.rectangle")
                                     .font(.system(size: 15, weight: .semibold)).frame(maxWidth: .infinity).padding(12)
                                     .background(Theme.glass).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -166,14 +191,22 @@ struct CardScannerView: View {
                         HStack { ProgressView().tint(Theme.accentText); Text("جارٍ القراءة…").foregroundStyle(Theme.muted) }
                     }
                     if let result {
-                        if result.summary.isEmpty {
+                        if passport ? (result.passport?.isEmpty ?? true) : result.summary.isEmpty {
                             Text("ما قدرت أقرأ بيانات من الصورة. جرّب صورة أوضح بإضاءة أفضل.").foregroundStyle(Theme.warning)
                         } else {
                             if let face = result.face {
                                 Image(uiImage: face).resizable().scaledToFit().frame(height: 120)
                                     .clipShape(RoundedRectangle(cornerRadius: 12)).frame(maxWidth: .infinity)
                             }
-                            InfoSection(title: "ما تمت قراءته", icon: "text.viewfinder", rows: result.summary.map { ($0.0, $0.1, nil) })
+                            if !result.personSummary.isEmpty && !passport {
+                                InfoSection(title: "ما تمت قراءته", icon: "text.viewfinder", rows: result.personSummary.map { ($0.0, $0.1, nil) })
+                            }
+                            if let page = result.passport, !page.summary.isEmpty {
+                                InfoSection(title: "بيانات الجواز", icon: DocKind.passport.icon, rows: page.summary.map { ($0.0, $0.1, nil) })
+                                ForEach(page.notes, id: \.self) { note in
+                                    Label(note, systemImage: "exclamationmark.triangle").font(.system(size: 13)).foregroundStyle(Theme.warning)
+                                }
+                            }
                             ForEach(result.notes, id: \.self) { note in
                                 Label(note, systemImage: "exclamationmark.triangle").font(.system(size: 13)).foregroundStyle(Theme.warning)
                             }
@@ -187,7 +220,7 @@ struct CardScannerView: View {
                 .padding()
             }
             .screenBackground()
-            .navigationTitle("قراءة البطاقة")
+            .navigationTitle(passport ? "قراءة الجواز" : "قراءة البطاقة")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("إغلاق") { dismiss() } } }
             .fullScreenCover(isPresented: $showCamera) {
@@ -219,7 +252,7 @@ struct CardScannerView: View {
         result = nil
         Task {
             var merged = ScanResult()
-            for image in images { merged.merge(await CardReader.read(image)) }
+            for image in images { merged.merge(await CardReader.read(image, passportOnly: passport)) }
             result = merged
             reading = false
         }

@@ -445,11 +445,17 @@ struct PersonFormView: View {
     @State private var photoChange: Store.PhotoChange = .same
     @State private var preview: UIImage?
     @State private var showScanner = false
+    @State private var passportRead = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 photoSection
+                if passportRead {
+                    FormSection(title: DocKind.passport.title, icon: DocKind.passport.icon) {
+                        DocFields(kind: .passport, doc: $person.passport)
+                    }
+                }
                 FormSection(title: "البيانات الأساسية", icon: "person") {
                     TextInput(label: "الرقم المدني *", text: $person.civilId, keyboard: .numberPad, ltr: true)
                     HStack(spacing: 10) {
@@ -548,7 +554,7 @@ struct PersonFormView: View {
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Button { showScanner = true } label: {
-                        Label("قراءة البطاقة بالكاميرا", systemImage: "camera.viewfinder").font(.system(size: 15, weight: .semibold))
+                        Label("قراءة البطاقة أو الجواز بالكاميرا", systemImage: "camera.viewfinder").font(.system(size: 15, weight: .semibold))
                     }
                     PhotosPicker(selection: $photoItem, matching: .images) {
                         Label("اختيار صورة شخصية", systemImage: "photo").font(.system(size: 15))
@@ -599,13 +605,18 @@ struct PersonFormView: View {
             photoChange = .set(jpeg)
             preview = UIImage(data: jpeg)
         }
-        app.flash("تمت قراءة البطاقة، راجع البيانات قبل الحفظ")
+        if let page = result.passport {
+            person.passport.apply(page)
+            passportRead = true
+        }
+        app.flash(result.passport != nil && result.cardNumber.isEmpty ? "تمت قراءة الجواز، راجع البيانات قبل الحفظ" : "تمت قراءة البطاقة، راجع البيانات قبل الحفظ")
     }
 
     private func save() {
         let input = person
         let photo = photoChange
-        app.run({ try await Store.savePerson(input, documents: [.civilCard], photo: photo) }) { newId in
+        let documents: [DocKind] = passportRead ? [.civilCard, .passport] : [.civilCard]
+        app.run({ try await Store.savePerson(input, documents: documents, photo: photo) }) { newId in
             app.changed()
             app.flash("تم الحفظ")
             if personId == nil {
@@ -625,12 +636,21 @@ struct DocumentFormView: View {
     let personId: Int
     @State private var doc = Doc()
     @State private var ready = false
+    @State private var showScanner = false
+    @State private var person: Person?   // set when the reading filled empty personal details
+    @State private var warnings: [String] = []
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 if let person = app.snapshot.person(personId) {
                     Text(person.fullName).font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.text)
+                }
+                if kind == .passport {
+                    BigButton(title: "قراءة الجواز بالكاميرا", icon: "camera.viewfinder", kind: .secondary) { showScanner = true }
+                }
+                ForEach(warnings, id: \.self) { note in
+                    Label(note, systemImage: "exclamationmark.triangle").font(.system(size: 13)).foregroundStyle(Theme.warning)
                 }
                 FormSection(title: kind.title, icon: kind.icon) { DocFields(kind: kind, doc: $doc) }
                 BigButton(title: "حفظ", icon: "checkmark") { save() }
@@ -647,10 +667,47 @@ struct DocumentFormView: View {
             if let person = app.snapshot.person(personId) { doc = person.doc(kind) }
             if doc.status.isEmpty { doc.status = "ساري" }
         }
+        .sheet(isPresented: $showScanner) {
+            CardScannerView(passport: true) { result in apply(result) }
+        }
+    }
+
+    /// Passport fields from the reading; the person's nationality, gender and birth date only where they are empty.
+    private func apply(_ result: ScanResult) {
+        guard let page = result.passport else { return }
+        doc.apply(page)
+        var notes = page.notes
+        if var owner = app.snapshot.person(personId) {
+            var changed = false
+            if owner.nationality.isEmpty, !page.nationality.isEmpty { owner.nationality = page.nationality; changed = true }
+            else if !page.nationality.isEmpty, Rules.normalize(owner.nationality) != Rules.normalize(page.nationality) {
+                notes.append("الجنسية في الجواز «\(page.nationality)» تختلف عن المسجلة «\(owner.nationality)»: ما غيّرتها")
+            }
+            if owner.gender.isEmpty, !page.gender.isEmpty { owner.gender = page.gender; changed = true }
+            if owner.birthDate == nil, let birth = page.birthDate { owner.birthDate = birth; changed = true }
+            else if let birth = page.birthDate, let saved = owner.birthDate, birth != saved {
+                notes.append("تاريخ الميلاد في الجواز \(birth) يختلف عن المسجل \(saved): ما غيّرته")
+            }
+            if changed {
+                person = owner
+                notes.append("سيتم أيضاً حفظ البيانات الشخصية الفارغة من الجواز (الجنسية / الجنس / تاريخ الميلاد)")
+            }
+        }
+        warnings = notes
+        app.flash("تمت قراءة الجواز، راجع البيانات قبل الحفظ")
     }
 
     private func save() {
         let value = doc
+        if kind == .passport, var owner = person {
+            owner.passport = value
+            app.run({ try await Store.savePerson(owner, documents: [.passport], photo: .same) }) { _ in
+                app.changed()
+                app.flash("تم الحفظ")
+                dismiss()
+            }
+            return
+        }
         app.run({ try await Store.updateDocument(personId: personId, kind: kind, doc: value) }) { _ in
             app.changed()
             app.flash("تم الحفظ")
