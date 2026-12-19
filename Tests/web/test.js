@@ -51,6 +51,13 @@ const click = async (sel) => { const el = w.document.querySelector(sel); if (!el
   check('civil cards list shows everyone (also without a card)', text().includes('نموذج تجريبي') && text().includes('مثال ثان') && text().includes('2 من 2'));
   await nav('#/person/1');
   check('person page merges card, personal, address, documents', ['بيانات البطاقة', 'البيانات الشخصية', 'العنوان', 'الوثائق والمركبات', 'شركة المثال', 'كامري'].every((t) => text().includes(t)));
+  await nav('#/person/2');
+  check('person page shows every field, empty ones too', ['فصيلة الدم', 'الجنس', 'تاريخ الميلاد', 'المهنة', 'البريد الإلكتروني', 'الجادة', 'الدور', 'الوحدة', 'نوع السكن', 'الرقم الآلي', 'جهة الإصدار', 'تاريخ الإصدار', 'ملاحظات'].every((t) => text().includes(t)) && text().includes('—'));
+  check('sponsor row left out when it does not apply', !text().includes('اسم الكفيل'));
+  await nav('#/doc/driving_license/2');
+  check('licence page shows its empty fields', ['رقم الرخصة', 'نوع الرخصة', 'تاريخ الإصدار', 'جهة الإصدار'].every((t) => text().includes(t)));
+  await nav('#/vehicle/5');
+  check('vehicle page shows its empty fields', ['اللون', 'رقم الشاصي', 'رقم المحرك', 'انتهاء التأمين', 'نوع التسجيل'].every((t) => text().includes(t)));
   await nav('#/doc/passport/2');
   check('passport page for someone without a passport', text().includes('غير مسجل') && text().includes('إضافة جواز السفر'));
   await nav('#/doc-form/passport/2');

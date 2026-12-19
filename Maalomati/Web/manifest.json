@@ -1,10 +1,10 @@
 {
  "files": {
-  "app.js": "78166972532f6824f41f58d85ada0ab0e4d5c6aad5b3b0115faeaa566f9cdc30",
+  "app.js": "b747899c88b1868fae72720deb75e68d4d7de2f941b486b096c6a6e55eebdf44",
   "index.html": "9a8b0fa667534a466063324fe0969777083e97a0b9f693f7df3ad8faf6614a8f",
   "rules.js": "22cc6559cc346e04de10083feb9cd6478daad2e087c086a308ec6f14888d87a0",
   "style.css": "d3d1599ddeeb98b5abd945b72cf16167805ffd7b5ff0caf47b69088c4332c754"
  },
  "minShell": 1,
- "ui": "1.0.0"
+ "ui": "1.0.1"
 }

@@ -55,13 +55,15 @@
   }
   const sectionTitle = (title, ic) => `<div class="section-title">${ic ? icon(ic) : ''}<span>${esc(title)}</span></div>`;
 
-  /** rows: [label, value, tone?]; two short items share a line, as in the app's InfoSection. */
+  /** rows: [label, value, tone?]; every field is shown, an empty one as «—» (a row whose value is null is left out).
+   *  Two short items share a line, as in the app's InfoSection. */
   function info(title, ic, rows) {
-    const shown = rows.filter((r) => String(r[1] || '').trim() !== '');
-    const short = (r) => r[0] && (r[0].length + String(r[1]).length) <= 22;
+    const shown = rows.filter((r) => r[1] !== null && r[1] !== undefined);
+    const text = (r) => String(r[1]).trim();
+    const short = (r) => r[0] && (r[0].length + (text(r) || '—').length) <= 22;
     let lines = '';
     for (let i = 0; i < shown.length; i++) {
-      const cell = (r) => `<div class="cell">${r[0] ? `<span class="k">${esc(r[0])}: </span>` : ''}<span class="v selectable ${r[2] ? 'c-' + r[2] : ''}">${esc(r[1])}</span></div>`;
+      const cell = (r) => `<div class="cell">${r[0] ? `<span class="k">${esc(r[0])}: </span>` : ''}${text(r) ? `<span class="v selectable ${r[2] ? 'c-' + r[2] : ''}">${esc(text(r))}</span>` : '<span class="v muted">—</span>'}</div>`;
       if (i + 1 < shown.length && short(shown[i]) && short(shown[i + 1])) { lines += `<div class="line">${cell(shown[i])}${cell(shown[i + 1])}</div>`; i++; }
       else lines += `<div class="line">${cell(shown[i])}</div>`;
     }
@@ -302,8 +304,8 @@
     html += `<div class="card hero">${photoHTML(p.id, p.fullName)}<div class="name">${esc(p.fullName)}</div><div class="muted small">الرقم المدني</div><div class="civil selectable">${esc(p.civilId)}</div>${R.isRecorded(card) ? chip([st, R.daysText(R.until(card.expiryDate))].filter(Boolean).join(' · '), t) : ''}</div>`;
     html += contactButtons(p.phone);
     html += info('بيانات البطاقة', 'card', docRows('civil_card', card));
-    html += info('البيانات الشخصية', 'person', [['الاسم الأول', p.firstName], ['الاسم الثاني', p.secondName], ['الاسم الثالث', p.thirdName], ['اسم العائلة', p.lastName],
-      ['الجنسية', p.nationality], ['الجنس', p.gender], ['اسم الكفيل', R.showsSponsor(p.nationality, p.sponsor) ? p.sponsor : ''], ['المهنة', p.occupation],
+    html += info('البيانات الشخصية', 'person', [['الرقم المدني', p.civilId], ['الاسم الكامل', p.fullName], ['الاسم الأول', p.firstName], ['الاسم الثاني', p.secondName], ['الاسم الثالث', p.thirdName], ['اسم العائلة', p.lastName],
+      ['الجنسية', p.nationality], ['الجنس', p.gender], ['اسم الكفيل', R.showsSponsor(p.nationality, p.sponsor) ? p.sponsor : null], ['المهنة', p.occupation],
       ['تاريخ الميلاد', p.birthDate || ''], ['فصيلة الدم', p.bloodType], ['الهاتف', p.phone], ['البريد الإلكتروني', p.email]]);
     html += info('العنوان', 'house', [['المحافظة', p.governorate], ['المنطقة', p.area], ['القطعة', p.block], ['الشارع', p.street], ['الجادة', p.avenue],
       ['القسيمة', p.plot], ['الدور', p.floor], ['الوحدة', p.unit], ['نوع السكن', p.housingType], ['الرقم الآلي', p.paci], ['العنوان الكامل', p.address]]);
@@ -321,7 +323,7 @@
       if (can('vehicles.add')) html += row({ title: 'إضافة مركبة', iconName: 'plus', href: `#/vehicle-form/new?owner=${p.id}`, arrow: false });
     }
     html += '</div>';
-    if (p.notes) html += info('ملاحظات', 'note', [['', p.notes]]);
+    html += info('ملاحظات', 'note', [['', p.notes]]);
     if (can('persons.delete')) html += `<button class="btn danger" data-act="delete-person:${p.id}">${icon('trash')}حذف البطاقة المدنية وكل بيانات صاحبها</button>`;
     return html + '</main>';
   }
