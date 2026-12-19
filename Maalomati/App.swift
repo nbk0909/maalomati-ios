@@ -407,7 +407,6 @@ struct MenuItem: Identifiable {
     var id: String { title }
 
     static let all: [MenuItem] = [
-        MenuItem(icon: "person.2.fill", title: "الأشخاص", permission: "persons.view", route: .people),
         MenuItem(icon: DocKind.civilCard.icon, title: "البطاقات المدنية", permission: "persons.view", route: .docs(.civilCard)),
         MenuItem(icon: DocKind.passport.icon, title: "الجوازات", permission: "persons.view", route: .docs(.passport)),
         MenuItem(icon: DocKind.drivingLicense.icon, title: "رخص القيادة", permission: "persons.view", route: .docs(.drivingLicense)),
@@ -439,10 +438,11 @@ struct MainView: View {
     @ViewBuilder
     func destination(_ route: Route) -> some View {
         switch route {
-        case .people: PeopleView()
+        case .people: DocumentListView(kind: .civilCard)  // «الأشخاص» is now part of the civil cards page
         case .docs(let kind): DocumentListView(kind: kind)
         case .person(let id): PersonDetailView(personId: id)
-        case .document(let kind, let id): DocumentDetailView(kind: kind, personId: id)
+        case .document(let kind, let id):
+            if kind == .civilCard { PersonDetailView(personId: id) } else { DocumentDetailView(kind: kind, personId: id) }
         case .vehicles: VehiclesView()
         case .vehicle(let id): VehicleDetailView(vehicleId: id)
         case .expiring: ExpiringView()

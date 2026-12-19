@@ -58,7 +58,7 @@ struct ExpiryRow: View {
 
 func route(for item: ExpiringItem) -> Route {
     switch item.entity {
-    case .civilCard: return .document(.civilCard, item.entityId)
+    case .civilCard: return .person(item.entityId)
     case .passport: return .document(.passport, item.entityId)
     case .drivingLicense: return .document(.drivingLicense, item.entityId)
     case .vehicleLicense: return .vehicle(item.entityId)
@@ -88,7 +88,7 @@ struct HomeView: View {
                 LoadingState()
                 if app.can("persons.view") || app.can("vehicles.view") {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                        Button { app.open(.people) } label: { StatTile(title: "الأشخاص", value: snapshot.persons.count, icon: "person.2.fill") }
+                        Button { app.open(.docs(.civilCard)) } label: { StatTile(title: "البطاقات المدنية", value: snapshot.persons.count, icon: DocKind.civilCard.icon) }
                             .buttonStyle(.plain).disabled(!app.can("persons.view"))
                         Button { app.open(.vehicles) } label: { StatTile(title: "المركبات", value: snapshot.vehicles.count, icon: "car.fill") }
                             .buttonStyle(.plain).disabled(!app.can("vehicles.view"))

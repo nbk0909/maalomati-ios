@@ -78,48 +78,6 @@ struct ContactButtons: View {
 
 // MARK: lists
 
-struct PeopleView: View {
-    @EnvironmentObject var app: AppState
-    @State private var search = ""
-
-    var body: some View {
-        let shown = app.snapshot.persons.filter {
-            Rules.matches(search, $0.fullName, $0.civilId, $0.phone, $0.civilCard.number, $0.passport.number, $0.drivingLicense.number, $0.sponsor, $0.occupation)
-        }
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12) {
-                SearchBox(hint: "بحث بالاسم أو الرقم المدني أو الهاتف…", text: $search)
-                LoadingState()
-                Text("\(shown.count) شخص").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                CardBox(padding: 0) {
-                    if shown.isEmpty && app.loaded { EmptyNote(text: "لا يوجد أشخاص") }
-                    ForEach(shown) { person in
-                        let days = Day.until(person.civilCard.expiryDate)
-                        NavigationLink(value: Route.person(person.id)) {
-                            RowView(title: person.fullName, subtitle: "الرقم المدني: \(person.civilId)",
-                                    badge: Rules.shortDays(days), badgeColors: Theme.statusColors(days),
-                                    avatar: Rules.initials(person.fullName))
-                        }
-                        .buttonStyle(.plain)
-                        if person.id != shown.last?.id { Divider().overlay(Theme.border.opacity(0.5)) }
-                    }
-                }
-            }
-            .padding()
-        }
-        .screenBackground()
-        .refreshable { app.reload() }
-        .navigationTitle("الأشخاص")
-        .toolbar {
-            if app.can("persons.add") {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    NavigationLink(value: Route.personForm(nil)) { Image(systemName: "plus") }
-                }
-            }
-        }
-    }
-}
-
 struct DocumentListView: View {
     @EnvironmentObject var app: AppState
     let kind: DocKind
@@ -127,8 +85,14 @@ struct DocumentListView: View {
     @State private var filter = 0
 
     var body: some View {
-        let recorded = app.snapshot.persons.filter { $0.doc(kind).isRecorded }
-        let searched = recorded.filter { Rules.matches(search, $0.fullName, $0.civilId, $0.doc(kind).number) }
+        // the civil cards list is the list of everyone (it took the place of «الأشخاص»), with all their details in one page
+        let everyone = kind == .civilCard
+        let recorded = everyone ? app.snapshot.persons : app.snapshot.persons.filter { $0.doc(kind).isRecorded }
+        let searched = recorded.filter {
+            everyone
+                ? Rules.matches(search, $0.fullName, $0.civilId, $0.phone, $0.civilCard.number, $0.passport.number, $0.drivingLicense.number, $0.sponsor, $0.occupation)
+                : Rules.matches(search, $0.fullName, $0.civilId, $0.doc(kind).number)
+        }
         let shown: [Person] = searched.filter { person in
             let days = Day.until(person.doc(kind).expiryDate)
             switch filter {
@@ -141,7 +105,7 @@ struct DocumentListView: View {
 
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
-                SearchBox(hint: kind.searchHint, text: $search)
+                SearchBox(hint: everyone ? "بحث بالاسم أو الرقم المدني أو الهاتف…" : kind.searchHint, text: $search)
                 Picker("", selection: $filter) {
                     Text("الكل").tag(0)
                     Text("منتهية").tag(1)
@@ -155,11 +119,18 @@ struct DocumentListView: View {
                     ForEach(shown) { person in
                         let doc = person.doc(kind)
                         let days = Day.until(doc.expiryDate)
-                        NavigationLink(value: Route.document(kind, person.id)) {
-                            RowView(title: person.fullName,
-                                    subtitle: [doc.number, doc.expiryDate.map { "ينتهي \($0)" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · "),
-                                    badge: Rules.shortDays(days), badgeColors: Theme.statusColors(days),
-                                    icon: kind.icon, iconColors: Theme.statusColors(days))
+                        NavigationLink(value: everyone ? Route.person(person.id) : Route.document(kind, person.id)) {
+                            if everyone {
+                                RowView(title: person.fullName,
+                                        subtitle: ["الرقم المدني: \(person.civilId)", doc.expiryDate.map { "ينتهي \($0)" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · "),
+                                        badge: Rules.shortDays(days), badgeColors: Theme.statusColors(days),
+                                        avatar: Rules.initials(person.fullName))
+                            } else {
+                                RowView(title: person.fullName,
+                                        subtitle: [doc.number, doc.expiryDate.map { "ينتهي \($0)" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · "),
+                                        badge: Rules.shortDays(days), badgeColors: Theme.statusColors(days),
+                                        icon: kind.icon, iconColors: Theme.statusColors(days))
+                            }
                         }
                         .buttonStyle(.plain)
                         if person.id != shown.last?.id { Divider().overlay(Theme.border.opacity(0.5)) }
@@ -171,6 +142,13 @@ struct DocumentListView: View {
         .screenBackground()
         .refreshable { app.reload() }
         .navigationTitle(kind.listTitle)
+        .toolbar {
+            if everyone && app.can("persons.add") {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    NavigationLink(value: Route.personForm(nil)) { Image(systemName: "plus") }
+                }
+            }
+        }
     }
 }
 
@@ -225,7 +203,7 @@ struct PersonDetailView: View {
                 }
             }
         }
-        .confirmationDialog("حذف هذا الشخص ووثائقه؟", isPresented: $confirmDelete, titleVisibility: .visible) {
+        .confirmationDialog("حذف هذه البطاقة المدنية وكل بيانات صاحبها ووثائقه؟", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("حذف نهائياً", role: .destructive) {
                 app.run({ try await Store.deletePerson(personId) }) { _ in
                     app.changed()
@@ -265,6 +243,21 @@ struct PersonDetailView: View {
 
             InfoSection(title: "بيانات البطاقة", icon: DocKind.civilCard.icon, rows: docRows(.civilCard, card))
 
+            InfoSection(title: "البيانات الشخصية", icon: "person", rows: [
+                ("الاسم الأول", person.firstName, nil), ("الاسم الثاني", person.secondName, nil),
+                ("الاسم الثالث", person.thirdName, nil), ("اسم العائلة", person.lastName, nil),
+                ("الجنسية", person.nationality, nil), ("الجنس", person.gender, nil),
+                ("اسم الكفيل", Rules.showsSponsor(person.nationality, person.sponsor) ? person.sponsor : "", nil),
+                ("المهنة", person.occupation, nil),
+                ("تاريخ الميلاد", person.birthDate ?? "", nil), ("فصيلة الدم", person.bloodType, nil),
+                ("الهاتف", person.phone, nil), ("البريد الإلكتروني", person.email, nil),
+            ])
+            InfoSection(title: "العنوان", icon: "house", rows: [
+                ("المحافظة", person.governorate, nil), ("المنطقة", person.area, nil), ("القطعة", person.block, nil),
+                ("الشارع", person.street, nil), ("الجادة", person.avenue, nil), ("القسيمة", person.plot, nil),
+                ("الدور", person.floor, nil), ("الوحدة", person.unit, nil), ("نوع السكن", person.housingType, nil),
+                ("الرقم الآلي", person.paci, nil), ("العنوان الكامل", person.address, nil),
+            ])
             SectionTitle(title: "الوثائق والمركبات", icon: "folder")
             CardBox(padding: 0) {
                 ForEach([DocKind.passport, .drivingLicense]) { kind in
@@ -299,26 +292,11 @@ struct PersonDetailView: View {
                 }
             }
 
-            InfoSection(title: "البيانات الشخصية", icon: "person", rows: [
-                ("الاسم الأول", person.firstName, nil), ("الاسم الثاني", person.secondName, nil),
-                ("الاسم الثالث", person.thirdName, nil), ("اسم العائلة", person.lastName, nil),
-                ("الجنسية", person.nationality, nil), ("الجنس", person.gender, nil),
-                ("اسم الكفيل", Rules.showsSponsor(person.nationality, person.sponsor) ? person.sponsor : "", nil),
-                ("المهنة", person.occupation, nil),
-                ("تاريخ الميلاد", person.birthDate ?? "", nil), ("فصيلة الدم", person.bloodType, nil),
-                ("الهاتف", person.phone, nil), ("البريد الإلكتروني", person.email, nil),
-            ])
-            InfoSection(title: "العنوان", icon: "house", rows: [
-                ("المحافظة", person.governorate, nil), ("المنطقة", person.area, nil), ("القطعة", person.block, nil),
-                ("الشارع", person.street, nil), ("الجادة", person.avenue, nil), ("القسيمة", person.plot, nil),
-                ("الدور", person.floor, nil), ("الوحدة", person.unit, nil), ("نوع السكن", person.housingType, nil),
-                ("الرقم الآلي", person.paci, nil), ("العنوان الكامل", person.address, nil),
-            ])
             if !person.notes.isEmpty {
                 InfoSection(title: "ملاحظات", icon: "note.text", rows: [("", person.notes, nil)])
             }
             if app.can("persons.delete") {
-                BigButton(title: "حذف الشخص", icon: "trash", kind: .danger) {
+                BigButton(title: "حذف البطاقة المدنية وكل بيانات صاحبها", icon: "trash", kind: .danger) {
                     if vehicles.isEmpty { confirmDelete = true } else { app.alertText = "احذف مركبات هذا الشخص أولاً، أو انقلها لمالك آخر." }
                 }
             }
@@ -513,7 +491,7 @@ struct PersonFormView: View {
             .padding()
         }
         .screenBackground()
-        .navigationTitle(personId == nil ? "إضافة شخص" : "تعديل شخص")
+        .navigationTitle(personId == nil ? "إضافة بطاقة مدنية" : "تعديل البطاقة المدنية")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) { Button("حفظ") { save() } }
