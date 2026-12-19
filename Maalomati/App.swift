@@ -152,6 +152,8 @@ struct MaalomatiApp: App {
 
 struct RootView: View {
     @EnvironmentObject var app: AppState
+    @StateObject private var updates = UpdateCheck()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
@@ -184,6 +186,15 @@ struct RootView: View {
                 }
                 .transition(.opacity)
             }
+            VStack {
+                UpdateBanner(updates: updates)
+                Spacer()
+            }
+            .animation(.easeInOut, value: updates.newer)
+        }
+        .onAppear { updates.check(force: true) }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { updates.check() }
         }
         .alert("تنبيه", isPresented: Binding(get: { app.alertText != nil }, set: { if !$0 { app.alertText = nil } })) {
             Button("حسناً", role: .cancel) {}

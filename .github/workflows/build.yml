@@ -51,6 +51,11 @@ jobs:
           echo "::notice title=Version::$VER (project $WANT)"
           if [ "$VER" != "$WANT" ]; then echo "::error::Version in app ($VER) does not match project ($WANT)"; exit 1; fi
           if [ "$ICON" != "AppIcon" ]; then echo "::error::App icon missing from Info.plist"; exit 1; fi
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" Payload/Maalomati.app/Info.plist)
+          printf '{"version": "%s", "build": %s}\n' "$VER" "$BUILD" > version.json
+          cat version.json
+          python3 -c "import json; d=json.load(open('version.json')); assert d['version'] and isinstance(d['build'], int)"
+          echo "VER=$VER" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
           name: Maalomati-ipa
@@ -61,4 +66,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest Maalomati.ipa --title "معلوماتي - آخر نسخة" --notes "Build ${{ github.run_number }}" --target ${{ github.sha }}
+          gh release create latest Maalomati.ipa version.json --title "معلوماتي - آخر نسخة $VER" --notes "Version $VER, build ${{ github.run_number }}" --target ${{ github.sha }}
