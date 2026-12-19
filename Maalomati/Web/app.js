@@ -53,7 +53,7 @@
     const attrs = href ? `data-go="${esc(href)}"` : action ? `data-act="${esc(action)}"` : '';
     return `<button class="row" ${attrs}>${lead}<span class="body"><div class="title">${esc(title)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</span>${chip(badge, tone)}${arrow ? `<span class="chev">${icon('chev')}</span>` : ''}</button>`;
   }
-  const sectionTitle = (title, ic) => `<div class="section-title">${ic ? `<span class="bullet">${icon(ic)}</span>` : ''}<span>${esc(title)}</span></div>`;
+  const sectionTitle = (title, ic) => `<div class="section-title">${ic ? icon(ic) : ''}<span>${esc(title)}</span></div>`;
 
   /** rows: [label, value, tone?]; every field is shown, an empty one as «—» (a row whose value is null is left out).
    *  Two short items share a line, as in the app's InfoSection. */
@@ -62,13 +62,12 @@
     const text = (r) => String(r[1]).trim();
     const short = (r) => r[0] && (r[0].length + (text(r) || '—').length) <= 22;
     let lines = '';
-    const cell = (r, cls) => `<div class="cell ${cls}">${r[0] ? `<span class="k">${esc(r[0])}</span>` : ''}${text(r) ? `<span class="v selectable ${r[2] ? 'c-' + r[2] : ''}">${esc(text(r))}</span>` : '<span class="v muted">—</span>'}</div>`;
     for (let i = 0; i < shown.length; i++) {
-      const first = i === 0 ? 'first' : '';
-      if (i + 1 < shown.length && short(shown[i]) && short(shown[i + 1])) { lines += cell(shown[i], `right ${first}`) + cell(shown[i + 1], first); i++; }
-      else lines += cell(shown[i], `wide ${first}`);
+      const cell = (r) => `<div class="cell">${r[0] ? `<span class="k">${esc(r[0])}: </span>` : ''}${text(r) ? `<span class="v selectable ${r[2] ? 'c-' + r[2] : ''}">${esc(text(r))}</span>` : '<span class="v muted">—</span>'}</div>`;
+      if (i + 1 < shown.length && short(shown[i]) && short(shown[i + 1])) { lines += `<div class="line">${cell(shown[i])}${cell(shown[i + 1])}</div>`; i++; }
+      else lines += `<div class="line">${cell(shown[i])}</div>`;
     }
-    return `${sectionTitle(title, ic)}<div class="card info">${lines || '<div class="empty cell wide" style="padding:14px">لا توجد بيانات</div>'}</div>`;
+    return `${sectionTitle(title, ic)}<div class="card info">${lines || '<div class="empty" style="padding:14px">لا توجد بيانات</div>'}</div>`;
   }
 
   function docStatusOf(doc) {
@@ -201,8 +200,7 @@
     const exp = R.expiringItems(S, days);
     const expired = exp.filter((i) => (i.daysRemaining || 0) < 0).length;
     let html = bar('معلوماتي', { back: false, left: `<button class="btn-icon" data-act="reload">${icon('reload')}</button>` }) + '<main>';
-    const today = new Date().toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    html += `<div class="banner"><div class="hello">${h < 12 ? 'صباح الخير' : 'مساء الخير'}</div><h2>${esc(u.fullName || u.username)}</h2><div class="meta"><span>${esc(today)}</span>${S.boot.status ? `<span>${esc(S.boot.status)}</span>` : ''}</div></div>` + loadingState();
+    html += `<div class="greet"><h2>${h < 12 ? 'صباح الخير' : 'مساء الخير'}، ${esc(u.fullName || u.username)}</h2><div class="muted small">${esc(S.boot.status || '')}</div></div>` + loadingState();
     if (can('persons.view') || can('vehicles.view')) {
       const stat = (title, value, ic, t, href, enabled = true) => `<button class="stat" ${enabled ? `data-go="${href}"` : 'disabled'}><div><div class="num">${value}</div><div class="lbl">${esc(title)}</div></div><span class="dot ${t ? 't-' + t : ''}">${icon(ic)}</span></button>`;
       html += '<div class="grid2">' + stat('البطاقات المدنية', S.persons.length, 'card', '', '#/list/civil_card', can('persons.view')) +
@@ -215,7 +213,7 @@
       html += '</div>';
     }
     html += sectionTitle('الأقسام', 'grid') + '<div class="grid3">' + menuItems().map((m) => `<button class="tile" ${m.href ? `data-go="${m.href}"` : `data-act="${m.act}"`}><span class="dot">${icon(m.icon)}</span><span>${esc(m.title)}</span></button>`).join('') + '</div>';
-    html += `<div class="footer">معلوماتي · الإصدار ${esc(S.boot.appVersion)} · الصفحات ${esc(S.boot.ui)}</div></main>`;
+    html += `<div class="muted small center">معلوماتي · الإصدار ${esc(S.boot.appVersion)} · الصفحات ${esc(S.boot.ui)}</div></main>`;
     return html;
   }
 
@@ -303,7 +301,7 @@
     loadPhoto(p.id);
     const card = p.civilCard;
     const [st, t] = docStatusOf(card);
-    html += `<div class="card hero"><div class="band"></div>${photoHTML(p.id, p.fullName)}<div class="name">${esc(p.fullName)}</div><div class="label">الرقم المدني</div><div class="civil selectable">${esc(p.civilId)}</div>${R.isRecorded(card) ? chip([st, R.daysText(R.until(card.expiryDate))].filter(Boolean).join(' · '), t) : ''}</div>`;
+    html += `<div class="card hero">${photoHTML(p.id, p.fullName)}<div class="name">${esc(p.fullName)}</div><div class="muted small">الرقم المدني</div><div class="civil selectable">${esc(p.civilId)}</div>${R.isRecorded(card) ? chip([st, R.daysText(R.until(card.expiryDate))].filter(Boolean).join(' · '), t) : ''}</div>`;
     html += contactButtons(p.phone);
     html += info('بيانات البطاقة', 'card', docRows('civil_card', card));
     html += info('البيانات الشخصية', 'person', [['الرقم المدني', p.civilId], ['الاسم الكامل', p.fullName], ['الاسم الأول', p.firstName], ['الاسم الثاني', p.secondName], ['الاسم الثالث', p.thirdName], ['اسم العائلة', p.lastName],
@@ -337,7 +335,7 @@
     if (!p) return html + loadingState() + '</main>';
     const doc = p[R.docKey[kind]];
     const [st, t] = docStatusOf(doc);
-    html += `<div class="card hero"><div class="band"></div><span class="dot big t-${t}">${icon(docIcon[kind])}</span><div class="label">${R.docTitle[kind]}</div><div class="name">${esc(p.fullName)}</div>${R.isRecorded(doc) ? chip(st, t) : chip('غير مسجل')}</div>`;
+    html += `<div class="card hero"><span class="dot big t-${t}">${icon(docIcon[kind])}</span><div class="muted small">${R.docTitle[kind]}</div><div class="name">${esc(p.fullName)}</div>${R.isRecorded(doc) ? chip(st, t) : chip('غير مسجل')}</div>`;
     html += info(`بيانات ${R.docTitle[kind]}`, docIcon[kind], docRows(kind, doc));
     if (can('persons.edit')) html += `<button class="btn" data-go="#/doc-form/${kind}/${p.id}">${icon('edit')}${R.isRecorded(doc) ? 'تعديل' : 'إضافة'} ${R.docTitle[kind]}</button>`;
     html += `<div class="card">${row({ title: 'صفحة البطاقة المدنية', sub: p.civilId, avatar: R.initials(p.fullName), href: `#/person/${p.id}` })}</div>`;
@@ -485,7 +483,7 @@
     let html = bar('رخصة المركبة', { left: edit }) + '<main>';
     if (!v) return html + loadingState() + (S.loaded ? '<div class="empty">تعذر العثور على المركبة</div>' : '') + '</main>';
     const l = v.license, d = R.until(l.expiryDate), t = R.tone(d), ins = R.until(v.insuranceExpiry);
-    html += `<div class="card hero"><div class="band"></div><span class="dot big t-${t}">${icon('car')}</span><div class="name">${esc(vehicleTitle(v))}</div><div class="civil">${esc(v.plate)}</div>${l.expiryDate ? chip([R.status(l.expiryDate, l.status), R.daysText(d)].filter(Boolean).join(' · '), t) : ''}</div>`;
+    html += `<div class="card hero"><span class="dot big t-${t}">${icon('car')}</span><div class="name">${esc(vehicleTitle(v))}</div><div class="civil">${esc(v.plate)}</div>${l.expiryDate ? chip([R.status(l.expiryDate, l.status), R.daysText(d)].filter(Boolean).join(' · '), t) : ''}</div>`;
     html += info('رخصة المركبة', 'license', [['رقم الرخصة', l.number], ['نوع التسجيل', l.registrationType], ['تاريخ الإصدار', l.issueDate || ''], ['تاريخ الانتهاء', l.expiryDate || ''],
       ['المتبقي', R.daysText(d), d === null ? null : t], ['جهة الإصدار', l.issuingAuthority]]);
     html += info('بيانات المركبة', 'car', [['رقم اللوحة', v.plate], ['الشركة', v.make], ['الطراز', v.model], ['سنة الصنع', v.year], ['اللون', v.color], ['رقم الشاصي', v.chassis],
@@ -541,7 +539,7 @@
     h += row({ title: 'السيرفر', iconName: 'server', action: 'native:server', arrow: false });
     h += row({ title: 'الشاشات القديمة', iconName: 'screens', action: 'use-native', arrow: false });
     h += '<div class="grow"></div>' + row({ title: 'خروج', iconName: 'out', toneIcon: 'bad', action: 'logout', arrow: false });
-    h += `<div class="footer">معلوماتي · الإصدار ${esc(S.boot.appVersion)} · الصفحات ${esc(S.boot.ui)}</div></nav>`;
+    h += `<div class="muted small" style="margin-top:6px">معلوماتي · الإصدار ${esc(S.boot.appVersion)} · الصفحات ${esc(S.boot.ui)}</div></nav>`;
     return h;
   }
 

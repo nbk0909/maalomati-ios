@@ -316,7 +316,7 @@ struct WebPageView: UIViewRepresentable {
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
         webView.isOpaque = false
-        webView.backgroundColor = UIColor(red: 0x0A / 255, green: 0x13 / 255, blue: 0x22 / 255, alpha: 1)
+        webView.backgroundColor = UIColor(red: 0x11 / 255, green: 0x17 / 255, blue: 0x28 / 255, alpha: 1)
         webView.scrollView.backgroundColor = webView.backgroundColor
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.allowsBackForwardNavigationGestures = false

@@ -1,27 +1,27 @@
 import SwiftUI
 
-/// Dark blue with a blue accent (same colours as the pages, Maalomati/Web/style.css, since pages 1.1).
+/// Dark navy with a blue accent (was green until 3.1.1); same colours as the pages, Maalomati/Web/style.css.
 enum Theme {
-    static let bg = Color(hex: 0x0A1322)
-    static let surface = Color(hex: 0x0F1D33)
-    static let card = Color(hex: 0x132440)
-    static let field = Color(hex: 0x0F1F38)
-    static let active = Color(hex: 0x172B4B)
-    static let border = Color(hex: 0x22385C)
-    static let text = Color(hex: 0xEEF3FB)
-    static let muted = Color(hex: 0x8DA2C2)
+    static let bg = Color(hex: 0x111728)
+    static let surface = Color(hex: 0x12192A)
+    static let card = Color(hex: 0x1D2333)
+    static let field = Color(hex: 0x192033)
+    static let active = Color(hex: 0x1F2938)
+    static let border = Color(hex: 0x384152)
+    static let text = Color(hex: 0xF8FAFC)
+    static let muted = Color(hex: 0x98A1B4)
     static let accent = Color(hex: 0x2F7CF6)
     static let accentText = Color(hex: 0x74A9FF)
     static let onAccent = Color(hex: 0xFFFFFF)
     static let soft = Color(hex: 0x16325F)
     static let warning = Color(hex: 0xFBBF24)
     static let danger = Color(hex: 0xF87171)
-    static let success = Color(hex: 0x34D399)
-    static let successSoft = Color(hex: 0x123A35)
-    static let warningSoft = Color(hex: 0x33301F)
-    static let dangerSoft = Color(hex: 0x352234)
-    static let neutralSoft = Color(hex: 0x1E2C45)
-    static let glass = Color(hex: 0x1B3156)
+    static let success = Color(hex: 0x77DD89)
+    static let successSoft = Color(hex: 0x1C3A2B)
+    static let warningSoft = Color(hex: 0x3B3220)
+    static let dangerSoft = Color(hex: 0x3D2229)
+    static let neutralSoft = Color(hex: 0x2A3242)
+    static let glass = Color(hex: 0x273142)
     static let radius: CGFloat = 16
     static let pad: CGFloat = 16
 
