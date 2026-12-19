@@ -13,10 +13,10 @@ final class UpdateCheck: ObservableObject {
     private var lastCheck: Date?
     private var hidden: String?     // version the user closed the notice for (until the app is opened again)
 
-    static var installedBuild: Int { Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0 }
+    nonisolated static var installedBuild: Int { Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0 }
 
     /// a > b by numbers (3.0.10 > 3.0.9), then by build number.
-    static func isNewer(_ version: String, build: Int?, than installed: String, installedBuild: Int) -> Bool {
+    nonisolated static func isNewer(_ version: String, build: Int?, than installed: String, installedBuild: Int) -> Bool {
         let a = version.split(separator: ".").map { Int($0) ?? 0 }
         let b = installed.split(separator: ".").map { Int($0) ?? 0 }
         for i in 0..<max(a.count, b.count) {

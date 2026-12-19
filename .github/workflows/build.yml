@@ -20,6 +20,11 @@ jobs:
         run: |
           swiftc Maalomati/Models.swift Maalomati/Lists.swift Maalomati/CardText.swift Maalomati/PassportText.swift Tests/parser/main.swift -o "$RUNNER_TEMP/cardcheck"
           "$RUNNER_TEMP/cardcheck"
+      - name: Check the pages (manifest and screens)
+        run: |
+          python3 tools/web_manifest.py --check
+          npm install --no-save --silent jsdom@24
+          node Tests/web/test.js Maalomati/Web
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
@@ -46,6 +51,8 @@ jobs:
           echo "::notice title=App files::$(ls Payload/Maalomati.app | tr '\n' ' ')"
           ICON=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName" Payload/Maalomati.app/Info.plist || echo missing)
           echo "::notice title=App icon::$ICON"
+          test -f Payload/Maalomati.app/Web/index.html || { echo "::error::pages missing from the app"; exit 1; }
+          echo "::notice title=Pages::$(python3 -c "import json;print(json.load(open('Payload/Maalomati.app/Web/manifest.json'))['ui'])")"
           VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Payload/Maalomati.app/Info.plist)
           WANT=$(grep 'MARKETING_VERSION: "' project.yml | sed -E 's/.*"(.*)".*/\1/')
           echo "::notice title=Version::$VER (project $WANT)"

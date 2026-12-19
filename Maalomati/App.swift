@@ -170,7 +170,7 @@ struct RootView: View {
             case .login:
                 LoginView()
             case .home:
-                MainView()
+                if WebUI.useNative { MainView() } else { WebMainView() }
             }
             if app.busy {
                 Color.black.opacity(0.35).ignoresSafeArea()
@@ -481,6 +481,14 @@ struct DrawerView: View {
                     .buttonStyle(.plain)
             }
             Button { app.open(.server) } label: { RowView(title: "السيرفر", icon: "server.rack", arrow: false) }.buttonStyle(.plain)
+            if WebUI.bundledDir != nil {
+                Button {
+                    app.drawerOpen = false
+                    app.path = NavigationPath()
+                    WebUI.useNative = false
+                    app.objectWillChange.send()
+                } label: { RowView(title: "الصفحات الجديدة", icon: "sparkles", arrow: false) }.buttonStyle(.plain)
+            }
             Spacer()
             Button { app.logout() } label: {
                 RowView(title: "خروج", icon: "rectangle.portrait.and.arrow.right", iconColors: (Theme.danger, Theme.dangerSoft), arrow: false)
