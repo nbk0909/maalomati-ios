@@ -6,7 +6,7 @@ a download whose files all match these hashes. Raise UI_VERSION with every chang
 """
 import hashlib, json, os, sys
 
-UI_VERSION = "1.1.0"
+UI_VERSION = "1.1.1"
 MIN_SHELL = 1  # WebUI.bridgeVersion the pages need
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Maalomati", "Web")
 

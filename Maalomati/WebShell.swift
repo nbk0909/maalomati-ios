@@ -19,6 +19,12 @@ enum WebUI {
         let files: [String: String]  // file name -> sha256 (hex)
     }
 
+    /// Why the pages were not shown last time (shown on the built-in home screen), or nil.
+    static var lastProblem: String? {
+        get { UserDefaults.standard.string(forKey: "web_problem") }
+        set { UserDefaults.standard.set(newValue, forKey: "web_problem") }
+    }
+
     static var useNative: Bool {
         get { UserDefaults.standard.bool(forKey: "native_ui") }
         set { UserDefaults.standard.set(newValue, forKey: "native_ui") }
@@ -280,7 +286,7 @@ struct WebPageView: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            parent.fallBack(webView)
+            parent.fallBack(webView, reason: "تعذر فتح الصفحات: " + error.localizedDescription)
         }
 
         /// Pages that do not start (a broken download) are replaced by the built-in ones; built-in pages that do not start
@@ -288,8 +294,11 @@ struct WebPageView: UIViewRepresentable {
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             let page = parent
             DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
-                webView.evaluateJavaScript("window.maalomatiReady === true") { value, _ in
-                    if (value as? Bool) != true { Task { @MainActor in page.fallBack(webView) } }
+                webView.evaluateJavaScript("window.maalomatiReady === true ? 'ok' : String(window.maalomatiError || 'الصفحات لم تبدأ')") { value, error in
+                    let state = (value as? String) ?? (error?.localizedDescription ?? "الصفحات لم تبدأ")
+                    Task { @MainActor in
+                        if state == "ok" { WebUI.lastProblem = nil } else { page.fallBack(webView, reason: state) }
+                    }
                 }
             }
         }
@@ -307,7 +316,7 @@ struct WebPageView: UIViewRepresentable {
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
         webView.isOpaque = false
-        webView.backgroundColor = UIColor(red: 0x11 / 255, green: 0x17 / 255, blue: 0x28 / 255, alpha: 1)
+        webView.backgroundColor = UIColor(red: 0x0A / 255, green: 0x13 / 255, blue: 0x22 / 255, alpha: 1)
         webView.scrollView.backgroundColor = webView.backgroundColor
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.allowsBackForwardNavigationGestures = false
@@ -317,6 +326,7 @@ struct WebPageView: UIViewRepresentable {
         WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "maalomati-offline", encodedContentRuleList: WebUI.blockRules) { list, _ in
             Task { @MainActor in
                 guard let list else {
+                    WebUI.lastProblem = "تعذر تجهيز حماية الصفحات"
                     page.failed = true  // without the block the pages are not shown; the built-in screens are used instead
                     return
                 }
@@ -330,7 +340,8 @@ struct WebPageView: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {}
 
     @MainActor
-    func fallBack(_ webView: WKWebView) {
+    func fallBack(_ webView: WKWebView, reason: String) {
+        WebUI.lastProblem = "الصفحات \(bridge.uiVersion): \(reason)"
         if bridge.fromCache {
             try? FileManager.default.removeItem(at: WebUI.currentDir)
             load(webView)

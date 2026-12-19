@@ -137,6 +137,21 @@ struct HomeView: View {
                         .buttonStyle(.plain)
                     }
                 }
+                if let problem = WebUI.lastProblem {
+                    CardBox {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("هذه الشاشات القديمة: الصفحات الجديدة ما اشتغلت", systemImage: "exclamationmark.triangle")
+                                .font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.warning)
+                            Text(problem).font(.system(size: 12)).foregroundStyle(Theme.muted).textSelection(.enabled)
+                            BigButton(title: "تجربة الصفحات الجديدة مرة ثانية", icon: "arrow.clockwise", kind: .secondary) {
+                                WebUI.lastProblem = nil
+                                WebUI.useNative = false
+                                app.path = NavigationPath()
+                                app.objectWillChange.send()
+                            }
+                        }
+                    }
+                }
                 Text(AppInfo.versionText).font(.system(size: 12)).foregroundStyle(Theme.muted).frame(maxWidth: .infinity)
             }
             .padding()

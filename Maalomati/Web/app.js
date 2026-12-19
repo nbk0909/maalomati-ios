@@ -712,6 +712,7 @@
       await reload();
       render(true);
     } catch (e) {
+      window.maalomatiError = 'boot: ' + (e && e.message ? e.message : e);
       $('#app').innerHTML = `<main style="padding-top:80px"><div class="note">${icon('warn')}<span>${esc(e.message || e)}</span></div></main>`;
     }
   }
