@@ -65,5 +65,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # an older run that finishes late must not replace a newer build
+          HEAD=$(gh api repos/${{ github.repository }}/commits/main --jq .sha)
+          if [ "$HEAD" != "${{ github.sha }}" ]; then echo "::warning::main moved on to $HEAD; this build is not published"; exit 0; fi
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest Maalomati.ipa version.json --title "معلوماتي - آخر نسخة $VER" --notes "Version $VER, build ${{ github.run_number }}" --target ${{ github.sha }}
