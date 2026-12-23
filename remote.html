@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="remote-version" content="1">
+<title>ريموت التلفزيون</title>
+<!--
+  شاشة ريموت التلفزيون (شكل ريموت توشيبا CT-8547).
+  تُستعمل كما هي في «برامجي» وفي برنامج Pythonista، وتُحدَّث من GitHub بدون إعادة تثبيت.
+  الصفحة ترسل الأوامر فقط؛ الاتصال بالتلفزيون يتم في التطبيق نفسه.
+  غيّر رقم remote-version عند كل تعديل حتى يأخذ التطبيق النسخة الجديدة.
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #0b0c0e; -webkit-user-select: none; user-select: none;
+               -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #e9e9ea; }
+  #top { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px 4px; }
+  #top .t { font-size: 15px; color: #9aa0a8; }
+  #gear { font-size: 22px; color: #c9ced6; background: none; border: 0; padding: 6px; }
+  #wrap { display: flex; justify-content: center; padding: 6px 0 90px; }
+  #remote { position: relative; background: linear-gradient(90deg, #121213, #1b1b1d 50%, #121213);
+            border: 1px solid #2a2a2c; box-shadow: 0 10px 30px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); }
+  .b { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+       background: linear-gradient(#2d2e31, #222326); color: #e6e6e8; border: 1px solid #3a3b3f;
+       box-shadow: 0 2px 0 #050505; font-weight: 600; letter-spacing: .3px; }
+  .b:active, .b.on { transform: translateY(1px); filter: brightness(1.35); box-shadow: 0 1px 0 #050505; }
+  .b.na { color: #8c8f95; }
+  .round { border-radius: 50%; }
+  .lbl { position: absolute; color: #b9bcc2; font-size: 10px; text-align: center; white-space: nowrap; }
+  .rocker { position: absolute; background: linear-gradient(#26272a, #1d1e21); border: 1px solid #3a3b3f;
+            box-shadow: 0 2px 0 #050505; box-sizing: border-box; }
+  .rocker .b { background: transparent; border: 0; box-shadow: none; }
+  .ring { position: absolute; border-radius: 50%; background: radial-gradient(#4a4d54, #34363b); box-sizing: border-box;
+          border: 1px solid #55585f; }
+  .hole { position: absolute; border-radius: 50%; background: #121214; }
+  .dp { background: transparent !important; border: 0 !important; box-shadow: none !important; color: #e6e6e8; }
+  #status { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+            background: rgba(10,11,13,.92); color: #a7b3c6; font-size: 14px; text-align: center; direction: rtl;
+            border-top: 1px solid #222; min-height: 20px; }
+</style>
+</head>
+<body>
+<div id="top"><button id="gear" aria-label="الإعدادات">⚙︎</button><span class="t">ريموت التلفزيون</span><span style="width:34px"></span></div>
+<div id="wrap"><div id="remote"></div></div>
+<div id="status"></div>
+<script>
+// Every button: [kind, value, label, x0, y0, x1, y1, shape] in pixels of the photo of the real remote
+// (body from x 735 to 1150 and y 65 to 1640). kinds: key = key code, power, source, tv, app, na = no network code.
+var X0 = 735, X1 = 1150, Y0 = 65, Y1 = 1640;
+var B = [
+  ["source", "", "⇥", 770, 112, 870, 155],
+  ["power", "KEY_POWER", "⏻", 1050, 88, 1110, 148, "power"],
+  ["na", "P.MODE", "P.MODE", 775, 185, 865, 220],
+  ["na", "S.MODE", "S.MODE", 890, 185, 985, 220],
+  ["key", "KEY_INFO", "i+", 1010, 185, 1110, 220],
+  ["na", "APPS", "APPS", 780, 252, 870, 288],
+  ["na", "MEDIA", "MEDIA", 890, 252, 990, 288],
+  ["tv", "0", "TV", 1015, 252, 1105, 288],
+  ["key", "KEY_1", "1", 775, 325, 870, 410, "num"], ["key", "KEY_2", "2", 895, 325, 990, 410, "num"], ["key", "KEY_3", "3", 1020, 325, 1115, 410, "num"],
+  ["key", "KEY_4", "4", 775, 435, 870, 520, "num"], ["key", "KEY_5", "5", 895, 435, 990, 520, "num"], ["key", "KEY_6", "6", 1020, 435, 1115, 520, "num"],
+  ["key", "KEY_7", "7", 775, 545, 870, 630, "num"], ["key", "KEY_8", "8", 895, 545, 990, 630, "num"], ["key", "KEY_9", "9", 1020, 545, 1115, 630, "num"],
+  ["key", "KEY_MENU", "MENU", 775, 655, 870, 740], ["key", "KEY_0", "0", 895, 655, 990, 740, "num"], ["na", "TEXT", "TEXT", 1020, 655, 1115, 740],
+  ["key", "KEY_VOLUMEUP", "+", 780, 785, 875, 866, "rock"], ["key", "KEY_VOLUMEDOWN", "−", 780, 868, 875, 950, "rock"],
+  ["na", "LIST", "LIST", 905, 783, 1000, 815],
+  ["key", "KEY_MUTE", "🔇", 905, 850, 1000, 885],
+  ["key", "KEY_HOME", "HOME", 905, 920, 1000, 955],
+  ["key", "KEY_CHANNELUP", "︿", 1028, 780, 1122, 862, "rock"], ["key", "KEY_CHANNELDOWN", "﹀", 1028, 866, 1122, 948, "rock"],
+  ["key", "KEY_RETURNS", "↩︎", 785, 998, 827, 1040, "round"],
+  ["key", "KEY_EXIT", "", 1077, 992, 1119, 1034, "round"],
+  ["na", "GUIDE", "", 787, 1168, 829, 1210, "round"],
+  ["key", "KEY_SUBTITLE", "", 1079, 1163, 1121, 1205, "round"],
+  ["key", "KEY_UP", "▲", 912, 988, 992, 1048, "dp"], ["key", "KEY_DOWN", "▼", 912, 1142, 992, 1202, "dp"],
+  ["key", "KEY_LEFT", "◀", 843, 1055, 905, 1135, "dp"], ["key", "KEY_RIGHT", "▶", 999, 1055, 1061, 1135, "dp"],
+  ["key", "KEY_OK", "OK", 910, 1053, 994, 1137, "round"],
+  ["key", "KEY_RED", "", 778, 1243, 850, 1278, "red"], ["key", "KEY_GREEN", "", 872, 1243, 943, 1278, "green"],
+  ["key", "KEY_YELLOW", "", 965, 1243, 1037, 1278, "yellow"], ["key", "KEY_BLUE", "", 1060, 1243, 1132, 1278, "blue"],
+  ["key", "KEY_BACK", "◀◀", 778, 1318, 850, 1352], ["key", "KEY_PLAY", "▶", 873, 1318, 1038, 1352], ["key", "KEY_FORWARDS", "▶▶", 1060, 1318, 1132, 1352],
+  ["na", "⏮", "⏮", 780, 1393, 850, 1428], ["key", "KEY_STOP", "■", 873, 1393, 943, 1428],
+  ["key", "KEY_PAUSE", "❚❚", 966, 1393, 1037, 1428], ["na", "⏭", "⏭", 1060, 1393, 1132, 1428],
+  ["app", "netflix", "Netflix", 778, 1465, 922, 1522, "app"], ["app", "youtube", "YouTube", 993, 1465, 1138, 1522, "app"]
+];
+// printed words on the remote body (not buttons)
+var L = [["BACK", 806, 980], ["EXIT", 1096, 975], ["GUIDE", 808, 1150], ["SUBTITLE", 1100, 1145], ["P", 1075, 866, 22],
+         ["ريموت التلفزيون", 957, 1590, 13]];
+var NA = { "P.MODE": "وضع الصورة", "S.MODE": "وضع الصوت", "APPS": "التطبيقات", "MEDIA": "الوسائط", "TEXT": "النص",
+           "LIST": "قائمة القنوات", "GUIDE": "دليل البرامج", "⏮": "السابق", "⏭": "التالي" };
+
+function send(cmd, arg) {
+  arg = arg || "";
+  var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.tv;
+  if (h) { h.postMessage({ cmd: cmd, arg: arg }); }
+  else { window.location.href = "tvremote://" + cmd + "/" + encodeURIComponent(arg); }   // Pythonista
+}
+window.setStatus = function (t) { document.getElementById("status").textContent = t; };
+
+function build() {
+  var r = document.getElementById("remote");
+  r.innerHTML = "";
+  var w = Math.min(window.innerWidth - 44, 340), s = w / (X1 - X0);
+  r.style.width = w + "px"; r.style.height = ((Y1 - Y0) * s) + "px"; r.style.borderRadius = (34 * s) + "px";
+  function box(el, x0, y0, x1, y1) {
+    el.style.left = ((x0 - X0) * s) + "px"; el.style.top = ((y0 - Y0) * s) + "px";
+    el.style.width = ((x1 - x0) * s) + "px"; el.style.height = ((y1 - y0) * s) + "px";
+  }
+  function add(cls, x0, y0, x1, y1) { var d = document.createElement("div"); d.className = cls; box(d, x0, y0, x1, y1); r.appendChild(d); return d; }
+  // rockers and the ring behind the arrows
+  add("rocker", 780, 785, 875, 950).style.borderRadius = (14 * s) + "px";
+  add("rocker", 1028, 780, 1122, 948).style.borderRadius = (14 * s) + "px";
+  add("ring", 952 - 112, 1095 - 112, 952 + 112, 1095 + 112);
+  add("hole", 952 - 66, 1095 - 66, 952 + 66, 1095 + 66);
+  B.forEach(function (b) {
+    var kind = b[0], value = b[1], shape = b[7] || "", el = document.createElement("div");
+    el.className = "b" + (kind === "na" ? " na" : "") + (shape === "round" ? " round" : "") + (shape === "dp" ? " dp" : "");
+    el.textContent = b[2];
+    box(el, b[3], b[4], b[5], b[6]);
+    var hgt = (b[6] - b[4]) * s;
+    el.style.fontSize = Math.max(9, Math.min(hgt * (shape === "num" ? 0.55 : 0.42), 26)) + "px";
+    if (shape !== "round") el.style.borderRadius = (7 * s) + "px";
+    if (shape === "rock") { el.style.background = "transparent"; el.style.border = "0"; el.style.boxShadow = "none"; el.style.fontSize = (hgt * 0.42) + "px"; }
+    if (shape === "power") { el.style.background = "linear-gradient(#c3343a,#9d1f25)"; el.style.borderColor = "#d4474c"; el.style.fontSize = (hgt * 0.55) + "px"; }
+    var colors = { red: "#c62f32", green: "#18a7a0", yellow: "#d8b628", blue: "#1f6fd1" };
+    if (colors[shape]) { el.style.background = colors[shape]; el.style.borderColor = "rgba(255,255,255,.18)"; }
+    if (shape === "app") { el.style.fontSize = (hgt * 0.36) + "px"; }
+    if (shape === "round" && !b[2]) { el.style.background = "radial-gradient(#2b2c30,#18191b)"; }
+    el.addEventListener("touchstart", function () { el.classList.add("on"); }, { passive: true });
+    el.addEventListener("touchend", function () { el.classList.remove("on"); }, { passive: true });
+    el.addEventListener("click", function () {
+      if (kind === "na") { setStatus("زر «" + (NA[value] || value) + "» ما له أمر معروف عبر الشبكة في تلفزيونات VIDAA."); return; }
+      send(kind, value);
+    });
+    r.appendChild(el);
+  });
+  L.forEach(function (l) {
+    var d = document.createElement("div"); d.className = "lbl"; d.textContent = l[0];
+    var fs = (l[3] || 10) * s * 1.35; d.style.fontSize = fs + "px";
+    d.style.left = ((l[1] - X0) * s - 60) + "px"; d.style.width = "120px"; d.style.top = ((l[2] - Y0) * s - fs * 0.6) + "px";
+    if (l[0] === "P") { d.style.color = "#e6e6e8"; d.style.fontWeight = "600"; d.style.pointerEvents = "none"; }
+    r.appendChild(d);
+  });
+}
+document.getElementById("gear").addEventListener("click", function () { send("settings", ""); });
+window.addEventListener("resize", build);
+build();
+send("ready", "");
+</script>
+</body>
+</html>
