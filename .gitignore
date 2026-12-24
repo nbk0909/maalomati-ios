@@ -2,3 +2,19 @@
 build/
 *.xcodeproj
 node_modules/
+
+# ===== أسرار لا تُرفع إلى GitHub أبداً =====
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.keystore
+credentials*.json
+service-account*.json
+secrets.*
+config.local.*
+tv_config.json
