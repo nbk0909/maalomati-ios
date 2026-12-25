@@ -41,6 +41,7 @@
     out: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', down: '<path d="M6 9l6 6 6-6"/>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     screens: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 18h4"/>',
+    print: '<path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v6H7z"/>',
   };
   const icon = (name) => `<svg class="i" viewBox="0 0 24 24">${ICONS[name] || ''}</svg>`;
   const docIcon = { civil_card: 'card', passport: 'passport', driving_license: 'license', vehicle_license: 'car' };
@@ -303,6 +304,7 @@
     const [st, t] = docStatusOf(card);
     html += `<div class="card hero">${photoHTML(p.id, p.fullName)}<div class="name">${esc(p.fullName)}</div><div class="muted small">الرقم المدني</div><div class="civil selectable">${esc(p.civilId)}</div>${R.isRecorded(card) ? chip([st, R.daysText(R.until(card.expiryDate))].filter(Boolean).join(' · '), t) : ''}</div>`;
     html += contactButtons(p.phone);
+    if (can('persons.print')) html += `<button class="btn secondary" data-go="#/report/${p.id}">${icon('print')}طباعة التقرير</button>`;
     html += info('بيانات البطاقة', 'card', docRows('civil_card', card));
     html += info('البيانات الشخصية', 'person', [['الرقم المدني', p.civilId], ['الاسم الكامل', p.fullName], ['الاسم الأول', p.firstName], ['الاسم الثاني', p.secondName], ['الاسم الثالث', p.thirdName], ['اسم العائلة', p.lastName],
       ['الجنسية', p.nationality], ['الجنس', p.gender], ['اسم الكفيل', R.showsSponsor(p.nationality, p.sponsor) ? p.sponsor : null], ['المهنة', p.occupation],
@@ -340,6 +342,58 @@
     if (can('persons.edit')) html += `<button class="btn" data-go="#/doc-form/${kind}/${p.id}">${icon('edit')}${R.isRecorded(doc) ? 'تعديل' : 'إضافة'} ${R.docTitle[kind]}</button>`;
     html += `<div class="card">${row({ title: 'صفحة البطاقة المدنية', sub: p.civilId, avatar: R.initials(p.fullName), href: `#/person/${p.id}` })}</div>`;
     return html + contactButtons(p.phone) + '</main>';
+  }
+
+  // printed report: made when its page opens (report.js), then handed to the iPhone's share sheet, which prints it
+  let report = null;  // { id, pages, file, photoFailed, error, sharing }
+
+  function reportPage(id) {
+    const p = person(id);
+    let html = bar('طباعة التقرير') + '<main>';
+    const note = (text) => `<div class="note">${icon('warn')}<span>${esc(text)}</span></div>`;
+    if (!can('persons.print')) return html + note('ليست لديك صلاحية طباعة بيانات الأفراد.') + '</main>';
+    if (!p) return html + loadingState() + (S.loaded ? '<div class="empty">تعذر العثور على الشخص</div>' : '') + '</main>';
+    if (!report || report.id !== p.id) makeReport(p);
+    if (report.error) return html + note(`تعذر تجهيز التقرير: ${report.error}`) + '</main>';
+    if (!report.file) return html + '<div class="loading"><span class="spinner"></span>جارٍ تجهيز التقرير…</div></main>';
+    html += `<button class="btn" data-act="print-report">${icon('print')}طباعة أو مشاركة PDF</button>`;
+    html += '<div class="muted small center">في النافذة التي تظهر اختر «طباعة»، أو أرسل الملف بواتساب، أو احفظه في «الملفات».</div>';
+    if (report.photoFailed) html += note('تعذر تحميل الصورة الشخصية، فالتقرير بدونها.');
+    html += report.pages.map((src) => `<div class="paper" data-act="zoom-paper"><img src="${src}" alt=""></div>`).join('');
+    return html + '<div class="muted small center">اضغط على الصفحة لتكبيرها.</div></main>';
+  }
+
+  async function makeReport(p) {
+    const mine = report = { id: p.id, pages: [], file: null, photoFailed: false, error: '', sharing: 0 };
+    try {
+      let photo = S.photos.get(p.id), failed = false;
+      if (!photo) {
+        try { photo = await native('photo', { id: p.id }); } catch (_) { failed = true; }
+        if (photo) S.photos.set(p.id, photo);
+      }
+      const made = await window.PersonReport.make(p, can('vehicles.view') ? S.vehicles.filter((v) => v.ownerId === p.id) : null, photo);
+      Object.assign(mine, made, { photoFailed: failed || made.photoFailed });
+    } catch (e) { mine.error = String(e && e.message ? e.message : e); }
+    if (report === mine) render(true);
+  }
+
+  async function shareReport() {
+    const mine = report;
+    if (!mine || !mine.file || Date.now() - mine.sharing < 3000) return;  // not ready, or a double tap
+    const files = [mine.file];
+    if (!navigator.canShare || !navigator.canShare({ files })) {
+      await alertBox('نافذة الطباعة والمشاركة غير متاحة على هذا الجهاز. قد يكون السبب أن وضع Lockdown Mode مفعّل في إعدادات الآيفون.');
+      return;
+    }
+    mine.sharing = Date.now();
+    try {
+      await navigator.share({ files });  // the file alone: a title or a text would go along as a second item
+    } catch (e) {
+      const name = e && e.name, text = String((e && e.message) || e);
+      if (name === 'AbortError' && !/reading/i.test(text)) return;  // the sheet was closed
+      if (name === 'InvalidStateError') { location.reload(); return; }  // WebKit still counts an earlier sheet as open; a fresh page does not
+      await alertBox(name === 'NotAllowedError' ? 'لم تفتح نافذة الطباعة. اضغط الزر مرة ثانية.' : `تعذر فتح نافذة الطباعة: ${text}`);
+    } finally { mine.sharing = 0; }
   }
 
   // person form
@@ -553,6 +607,7 @@
   page(/^\/vehicle\/(\d+)$/, (m) => vehiclePage(m[1]));
   page(/^\/vehicle-form\/(new|\d+)$/, (m, q) => vehicleForm(m[1], q));
   page(/^\/expiring$/, () => expiringPage());
+  page(/^\/report\/(\d+)$/, (m) => reportPage(m[1]));
 
   function current() {
     const raw = (location.hash || '#/').slice(1);
@@ -565,6 +620,7 @@
     if (!S.boot) return;
     const { path, query } = current();
     if (!/-form\//.test(path)) { S.draft = null; S.draftKey = ''; }
+    if (!/^\/report\//.test(path)) report = null;
     const y = window.scrollY;
     let html = null;
     for (const [re, fn] of routes) { const m = path.match(re); if (m) { html = fn(m, query); break; } }
@@ -622,6 +678,8 @@
         if (ok) await native('useNative');
       }
       else if (a === 'logout') await native('logout');
+      else if (a === 'print-report') await shareReport();
+      else if (a === 'zoom-paper') act.classList.toggle('zoom');
       else if (a.startsWith('tel:')) await native('openURL', { url: `tel:+${a.slice(4)}` });
       else if (a.startsWith('wa:')) await native('openURL', { url: `https://wa.me/${a.slice(3)}` });
       else if (a.startsWith('delete-person:')) {
@@ -697,8 +755,8 @@
 
   window.addEventListener('hashchange', () => { S.drawer = false; render(); });
 
-  /** The app asks this before replacing the pages with a newer download: not while a form is open. */
-  window.maalomatiIdle = () => !/-form\//.test(current().path) && !$('.sheet') && !$('.dialog');
+  /** The app asks this before replacing the pages with a newer download: not while a form or a report is open. */
+  window.maalomatiIdle = () => !/-form\/|^\/report\//.test(current().path) && !$('.sheet') && !$('.dialog');
 
   async function start() {
     try {

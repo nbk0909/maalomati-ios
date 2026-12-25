@@ -91,6 +91,11 @@ main { padding: 14px 16px calc(var(--bottom) + 40px); display: flex; flex-direct
 .btns { display: flex; gap: 10px; }
 .link-btn { color: var(--accent-text); font-weight: 600; padding: 12px; width: 100%; text-align: center; }
 
+/* printed report */
+.paper { background: #fff; border-radius: 10px; overflow: auto; }
+.paper img { display: block; width: 100%; }
+.paper.zoom img { width: 250%; max-width: none; }
+
 /* search and segments */
 .search { display: flex; align-items: center; gap: 8px; background: var(--field); border-radius: 12px; padding: 0 12px; }
 .search input { flex: 1; background: none; border: 0; outline: none; padding: 12px 0; }

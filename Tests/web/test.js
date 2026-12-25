@@ -3,7 +3,9 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const dir = process.argv[2];
-const html = fs.readFileSync(dir + '/index.html', 'utf8').replace(/<script src="[^"]+"><\/script>/g, '').replace(/<meta http-equiv[^>]+>/, '');
+const page = fs.readFileSync(dir + '/index.html', 'utf8');
+const scripts = [...page.matchAll(/<script src="([^"]+)">/g)].map((m) => m[1]);
+const html = page.replace(/<script src="[^"]+"><\/script>/g, '').replace(/<meta http-equiv[^>]+>/, '');
 const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'file:///app/index.html' });
 const w = dom.window;
 const calls = [];
@@ -22,7 +24,7 @@ w.webkit = { messageHandlers: { native: { postMessage: async ({ method, args }) 
   calls.push([method, args]);
   switch (method) {
     case 'boot': return { bridge: 1, appVersion: '3.1.0', ui: '1.0.0', alertDays: 30, status: 'متصل',
-      user: { username: 'admin', fullName: 'المدير', permissions: ['persons.view', 'persons.add', 'persons.edit', 'persons.delete', 'vehicles.view', 'vehicles.add', 'vehicles.edit', 'users.view', 'settings.edit'] },
+      user: { username: 'admin', fullName: 'المدير', permissions: ['persons.view', 'persons.add', 'persons.edit', 'persons.delete', 'persons.print', 'vehicles.view', 'vehicles.add', 'vehicles.edit', 'users.view', 'settings.edit'] },
       lists: { documentStatus: ['ساري', 'منتهي', 'مفقود', 'ملغي'], genders: ['ذكر', 'أنثى'], nationalities: ['كويتي', 'سريلانكي'], countries: ['الكويت'], passportIssuePlaces: ['الكويت'],
         issuingAuthorities: ['وزارة الداخلية'], areasByGovernorate: [['الفروانية', ['خيطان']]], areaAliases: {}, kuwaitAreas: ['خيطان'], housingTypes: ['شقة'], bloodTypes: ['O+'],
         drivingLicenseTypes: ['خاصة'], vehicleColors: ['أبيض'], registrationTypes: ['خصوصي'], vehicleMakes: ['تويوتا'] },
@@ -35,7 +37,16 @@ w.webkit = { messageHandlers: { native: { postMessage: async ({ method, args }) 
     default: return true;
   }
 } } } };
-w.scrollTo = () => {}; w.scrollTo = () => {}; for (const f of ['rules.js', 'app.js']) w.eval(fs.readFileSync(dir + '/' + f, 'utf8'));
+w.scrollTo = () => {};
+// jsdom has no canvas and no share sheet: a stand-in keeps the drawn texts, and what is shared is kept to be checked
+const drawn = [], shared = [];
+let shareError = null;
+const fakeContext = new Proxy({ measureText: (t) => ({ width: [...String(t)].length * 20 }), fillText: (t) => { drawn.push(String(t)); } }, { get: (o, k) => (k in o ? o[k] : () => {}), set: () => true });
+w.HTMLCanvasElement.prototype.getContext = () => fakeContext;
+w.HTMLCanvasElement.prototype.toDataURL = (type) => `data:${type};base64,/9j/2Q==`;
+w.navigator.canShare = (d) => !!(d.files && d.files.length);
+w.navigator.share = async (d) => { if (shareError) throw shareError; shared.push(d); };
+for (const f of scripts) w.eval(fs.readFileSync(dir + '/' + f, 'utf8'));
 const tick = () => new Promise((r) => setTimeout(r, 30));
 const text = () => w.document.getElementById('app').textContent;
 let failures = 0;
@@ -76,6 +87,56 @@ const click = async (sel) => { const el = w.document.querySelector(sel); if (!el
   await click('[data-act="save-person"]');
   const sp = calls.filter((c) => c[0] === 'savePerson').pop();
   check('person form saves edited civil ID', sp[1].person.civilId === '285010100009' && sp[1].documents.join() === 'civil_card');
+  // the printed report
+  const has = (...list) => list.every((t) => drawn.some((d) => d.includes(t)));
+  const waitFor = async (sel) => { for (let i = 0; i < 40 && !w.document.querySelector(sel); i++) await tick(); return w.document.querySelector(sel); };
+  await nav('#/person/1');
+  check('person page has the print button', !!w.document.querySelector('[data-go="#/report/1"]'));
+  await nav('#/report/1');
+  const printButton = await waitFor('[data-act="print-report"]:not([disabled])');
+  check('report page: preview and print button', !!printButton && w.document.querySelectorAll('.paper img').length === 1);
+  check('report has the person, address, documents and vehicle', has('نموذج تجريبي', '285010100001', 'سريلانكي', 'خيطان', 'X1', 'كامري', '12/3456'));
+  check('report writes dates as on the card', has('01/01/1985', '14/02/2030') && !has('1985-01-01'));
+  check('report marks an expired card and an unrecorded licence', has('منتهي منذ', 'غير مسجل'));
+  check('report numbers its pages', has('صفحة 1 من 1'));
+  await click('[data-act="print-report"]');
+  const sent = shared[0];
+  check('printing hands over one PDF and nothing else', shared.length === 1 && Object.keys(sent).join() === 'files' && sent.files.length === 1 && sent.files[0].type === 'application/pdf' && /^تقرير .*\.pdf$/.test(sent.files[0].name));
+  const pdf = Buffer.from(await new Promise((ok, no) => { const r = new w.FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(sent.files[0]); }), 'base64').toString('latin1');
+  const xref = Number((pdf.match(/startxref\n(\d+)\n%%EOF/) || [])[1]);
+  const offsets = [...pdf.slice(xref).matchAll(/^(\d{10}) 00000 n $/gm)].map((m) => Number(m[1]));
+  check('the PDF is well formed', pdf.startsWith('%PDF-1.') && pdf.slice(xref, xref + 4) === 'xref' && offsets.length > 5 && offsets.every((o, i) => pdf.slice(o).startsWith(`${i + 1} 0 obj`)));
+  shareError = Object.assign(new Error('cancelled'), { name: 'AbortError' });
+  await click('[data-act="print-report"]');
+  check('closing the share sheet is not an error', !w.document.querySelector('.dialog'));
+  shareError = Object.assign(new Error('late'), { name: 'NotAllowedError' });
+  await click('[data-act="print-report"]');
+  check('a refused share is explained', !!w.document.querySelector('.dialog'));
+  await click('.dialog [data-i="0"]'); shareError = null;
+  let finish = null; const share = w.navigator.share;
+  w.navigator.share = (d) => { shared.push(d); return new Promise((ok) => { finish = ok; }); };
+  shared.length = 0; await click('[data-act="print-report"]'); await click('[data-act="print-report"]');
+  check('a double tap opens one share sheet', shared.length === 1);
+  finish(); await tick(); await click('[data-act="print-report"]'); finish(); await tick();
+  check('the report can be printed again', shared.length === 2);
+  w.navigator.share = share;
+  const canShare = w.navigator.canShare; w.navigator.canShare = undefined;
+  await click('[data-act="print-report"]');
+  check('a phone without sharing is told why', (w.document.querySelector('.dialog') || {}).textContent.includes('Lockdown'));
+  await click('.dialog [data-i="0"]'); w.navigator.canShare = canShare;
+  check('not idle on the report page', w.maalomatiIdle() === false);
+  drawn.length = 0;
+  await nav('#/report/2');
+  await waitFor('[data-act="print-report"]:not([disabled])');
+  check('report for someone with hardly any data', has('مثال ثان', '290010100002', 'لا توجد مركبات مسجلة', '—') && !has('undefined') && !has('null') && !has('NaN'));
+  const permissions = w.__maalomati.S.boot.user.permissions;
+  w.__maalomati.S.boot.user.permissions = permissions.filter((x) => x !== 'persons.print');
+  await nav('#/person/1');
+  check('no print button without the permission', !w.document.querySelector('[data-go="#/report/1"]'));
+  drawn.length = 0; await nav('#/report/1'); await tick();
+  check('no report without the permission', !drawn.length && !w.document.querySelector('[data-act="print-report"]'));
+  w.__maalomati.S.boot.user.permissions = permissions;
+
   await nav('#/vehicles');
   check('vehicles list', text().includes('كامري') && text().includes('12/3456'));
   await nav('#/expiring');
@@ -84,7 +145,7 @@ const click = async (sel) => { const el = w.document.querySelector(sel); if (!el
   const s = w.document.querySelector('[data-search]'); s.value = '29001'; s.dispatchEvent(new w.Event('input', { bubbles: true })); await tick();
   const lt = w.document.getElementById('list').textContent;
   check('search filters as you type', lt.includes('مثال ثان') && !lt.includes('نموذج تجريبي') && w.document.activeElement === w.document.querySelector('[data-search]'));
-    check('idle outside forms', w.maalomatiIdle() === true);
+  check('idle outside forms', w.maalomatiIdle() === true);
   await nav('#/person-form/new');
   check('not idle in a form', w.maalomatiIdle() === false);
   console.log(failures ? `${failures} page check(s) failed` : 'all page checks passed');
