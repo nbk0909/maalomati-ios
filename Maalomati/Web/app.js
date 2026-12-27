@@ -627,7 +627,11 @@
     if (html === null) { replace('#/'); return; }
     $('#app').innerHTML = html + (S.drawer ? drawerHTML() : '');
     window.scrollTo(0, keepScroll ? y : 0);
+    const entered = path !== fxSeen.path, arrived = S.loaded && !fxSeen.loaded;
+    fxSeen.path = path; fxSeen.loaded = S.loaded;
+    try { if (window.FX) window.FX.after($('#app'), { entered, arrived, path }); } catch (_) { /* the effects are extras: the page stays as drawn */ }
   }
+  const fxSeen = { path: null, loaded: false };
 
   const go = (hash) => { S.drawer = false; if (location.hash === hash) render(); else location.hash = hash; };
   const replace = (hash) => { S.drawer = false; if (location.hash === hash) render(); else location.replace(hash); };  // replaceState is refused for file pages
