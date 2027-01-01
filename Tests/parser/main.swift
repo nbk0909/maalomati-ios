@@ -198,6 +198,17 @@ do {  // two pictures: data page, then the page with the issue date
     if !ok { failures += 1 }
 }
 
+do {  // dates on the built-in screens: year first, in the right order after an Arabic word
+    let d = "\u{200E}2027-01-30\u{200F}"
+    let cases = [("2027-01-30", d), ("ينتهي 2027-01-30", "ينتهي \(d)"), ("من 2027-01-30 إلى 2027-01-30", "من \(d) إلى \(d)"),
+                 ("رقم 2027-123-45 و12/3456", "رقم 2027-123-45 و12/3456")]
+    for (text, want) in cases {
+        let ok = Day.marked(text) == want
+        print(ok ? "ok   Date in «\(text)»" : "FAIL Date in «\(text)»: \(Day.marked(text).unicodeScalars.map { String($0.value, radix: 16) })")
+        if !ok { failures += 1 }
+    }
+}
+
 if failures > 0 {
     print("\(failures) card-reading check(s) failed")
     exit(1)
