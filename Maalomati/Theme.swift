@@ -122,7 +122,8 @@ struct RowView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.text).lineLimit(1)
                 if !subtitle.isEmpty {
-                    Text(subtitle).font(.system(size: 13)).foregroundStyle(Theme.muted).lineLimit(1)
+                    let line = Day.marked(subtitle)
+                    Text(line).font(.system(size: 13)).foregroundStyle(Theme.muted).lineLimit(line == subtitle ? 1 : 2)  // a date is never cut
                 }
             }
             Spacer(minLength: 4)
@@ -213,7 +214,7 @@ struct InfoCell: View {
             if !label.isEmpty {
                 Text(label + ":").font(.system(size: 13)).foregroundStyle(Theme.muted).fixedSize()
             }
-            Text(value).font(.system(size: 15, weight: .semibold)).foregroundStyle(color ?? Theme.text)
+            Text(Day.marked(value)).font(.system(size: 15, weight: .semibold)).foregroundStyle(color ?? Theme.text)
                 .multilineTextAlignment(.center)
                 .textSelection(.enabled)
         }

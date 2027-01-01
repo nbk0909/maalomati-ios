@@ -160,7 +160,7 @@ struct DateInput: View {
                 open = true
             } label: {
                 ZStack {
-                    Text(iso ?? "—").foregroundStyle(iso == nil ? Theme.muted : Theme.text).monospacedDigit()
+                    Text(iso.map(Day.marked) ?? "—").foregroundStyle(iso == nil ? Theme.muted : Theme.text).monospacedDigit()
                     HStack {
                         Spacer()
                         Image(systemName: "calendar").foregroundStyle(Theme.muted)
@@ -179,7 +179,7 @@ struct DateInput: View {
                         .labelsHidden()
                         .environment(\.calendar, Calendar(identifier: .gregorian))
                         .environment(\.locale, Locale(identifier: "en_GB"))
-                    Text(Day.iso(draft) ?? "").font(.title3.monospacedDigit()).foregroundStyle(Theme.text)
+                    Text(Day.marked(Day.iso(draft) ?? "")).font(.title3.monospacedDigit()).foregroundStyle(Theme.text)
                     BigButton(title: "تم", icon: "checkmark") {
                         iso = Day.iso(draft)
                         open = false

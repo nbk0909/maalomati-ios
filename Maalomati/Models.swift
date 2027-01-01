@@ -28,6 +28,16 @@ enum Day {
         return isoFormatter.string(from: date)
     }
 
+    /// How a date is written on the built-in screens and in messages: $1 year, $2 month, $3 day. Saved values stay ISO.
+    static let look = "$1-$2-$3"
+
+    /// Every date inside a text in that form, with the marks that keep its order after an Arabic word
+    /// (without them 2027-01-30 shows as 30-01-2027).
+    static func marked(_ text: String) -> String {
+        text.replacingOccurrences(of: "(?<![A-Za-z0-9_./-])([0-9]{4})-([0-9]{2})-([0-9]{2})(?![A-Za-z0-9_/-])",
+                                  with: "\u{200E}\(look)\u{200F}", options: .regularExpression)
+    }
+
     static var todayISO: String { isoFormatter.string(from: Date()) }
 
     /// Days from today to the date (negative when it has passed).
@@ -398,7 +408,7 @@ enum Rules {
             "صاحب المستند: \(item.ownerName.isEmpty ? "-" : item.ownerName)",
             "نوع المستند: \(item.documentName)",
             "رقم المستند: \(number)",
-            "تاريخ الانتهاء: \(item.expiryDate)",
+            Day.marked("تاريخ الانتهاء: \(item.expiryDate)"),
             "الحالة: \(remainingText(item.daysRemaining))",
             "",
             "يرجى مراجعة المستند واتخاذ الإجراء اللازم.",

@@ -664,7 +664,7 @@ struct DocumentFormView: View {
             if owner.gender.isEmpty, !page.gender.isEmpty { owner.gender = page.gender; changed = true }
             if owner.birthDate == nil, let birth = page.birthDate { owner.birthDate = birth; changed = true }
             else if let birth = page.birthDate, let saved = owner.birthDate, birth != saved {
-                notes.append("تاريخ الميلاد في الجواز \(birth) يختلف عن المسجل \(saved): ما غيّرته")
+                notes.append(Day.marked("تاريخ الميلاد في الجواز \(birth) يختلف عن المسجل \(saved): ما غيّرته"))
             }
             if changed {
                 person = owner
