@@ -267,10 +267,10 @@
     return shown.map((p) => {
       const doc = p[key]; const d = R.until(doc.expiryDate);
       if (kind === 'civil_card') {
-        return row({ title: p.fullName, sub: [`الرقم المدني: ${p.civilId}`, doc.expiryDate ? `ينتهي ${doc.expiryDate}` : ''].filter(Boolean).join(' · '),
+        return row({ title: p.fullName, sub: [`الرقم المدني: ${p.civilId}`, doc.expiryDate ? `ينتهي\u00A0${doc.expiryDate}` : ''].filter(Boolean).join(' · '),
           badge: R.shortDays(d), tone: R.tone(d), avatar: R.initials(p.fullName), href: `#/person/${p.id}` });
       }
-      return row({ title: p.fullName, sub: [doc.number, doc.expiryDate ? `ينتهي ${doc.expiryDate}` : ''].filter(Boolean).join(' · '),
+      return row({ title: p.fullName, sub: [doc.number, doc.expiryDate ? `ينتهي\u00A0${doc.expiryDate}` : ''].filter(Boolean).join(' · '),
         badge: R.shortDays(d), tone: R.tone(d), iconName: docIcon[kind], toneIcon: R.tone(d), href: `#/doc/${kind}/${p.id}` });
     }).join('');
   }
@@ -314,7 +314,7 @@
     html += sectionTitle('الوثائق والمركبات', 'folder') + '<div class="card">';
     for (const kind of ['passport', 'driving_license']) {
       const doc = p[R.docKey[kind]]; const d = R.until(doc.expiryDate);
-      html += row({ title: R.docTitle[kind], sub: R.isRecorded(doc) ? [doc.number, doc.expiryDate ? `ينتهي ${doc.expiryDate}` : ''].filter(Boolean).join(' · ') : 'غير مسجل',
+      html += row({ title: R.docTitle[kind], sub: R.isRecorded(doc) ? [doc.number, doc.expiryDate ? `ينتهي\u00A0${doc.expiryDate}` : ''].filter(Boolean).join(' · ') : 'غير مسجل',
         badge: R.shortDays(d), tone: R.tone(d), iconName: docIcon[kind], toneIcon: R.isRecorded(doc) ? R.tone(d) : null, href: `#/doc/${kind}/${p.id}` });
     }
     if (can('vehicles.view')) {

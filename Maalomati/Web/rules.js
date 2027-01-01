@@ -29,6 +29,16 @@
     return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
   }
 
+  // ---------- how a date looks, everywhere in the pages and in the report ----------
+  const DATE = 'yyyy-mm-dd';
+  const validDate = (iso) => { const t = parseISO(iso); return t !== null && new Date(t).toISOString().slice(0, 10) === iso; };
+  const showDate = (iso) => (iso && iso.length >= 10 ? DATE.replace('yyyy', iso.slice(0, 4)).replace('mm', iso.slice(5, 7)).replace('dd', iso.slice(8, 10)) : '');
+  /** Every ISO date inside a text goes through f. */
+  const eachDate = (text, f) => (text.length < 10 ? text
+    : text.replace(/(^|[^\w./-])(\d{4}-\d\d-\d\d)(?![\w/-])/g, (all, before, iso) => (validDate(iso) ? before + f(iso) : all)));
+  /** For text that is drawn, not laid out: the marks keep a date's order after an Arabic word (without them 2027-01-30 shows as 30-01-2027). */
+  const markDates = (text) => eachDate(text, (iso) => `\u200E${showDate(iso)}\u200F`);
+
   const closedStatuses = ['مفقود', 'ملغي'];
 
   function status(expiry, current) {
@@ -189,7 +199,8 @@
 
   const R = { todayISO, until, addDays, status, liveStatus, normalize, isKuwaiti, needsSponsor, showsSponsor, matches,
     phoneDigits, initials, daysText, shortDays, tone, fullName, isRecorded, docTitle, docList, docNumber, docKey,
-    expiringItems, areaKey, makeAreaIndex, makeMakeIndex, applyPassport, closedStatuses };
+    expiringItems, areaKey, makeAreaIndex, makeMakeIndex, applyPassport, closedStatuses,
+    DATE, showDate, eachDate, markDates };
   root.R = R;
   if (typeof module !== 'undefined') module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

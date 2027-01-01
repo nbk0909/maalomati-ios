@@ -75,6 +75,9 @@ const click = async (sel) => { const el = w.document.querySelector(sel); if (!el
   await click('[data-act="scan-passport"]');
   const issue = w.document.querySelector('[data-path="doc.issueDate"]');
   check('passport reading fills the issue date field', issue && issue.value === '2020-02-15');
+  check('a date field shows its date year first over the saved value', issue && issue.closest('.di').querySelector('.dv').textContent === '2020-02-15');
+  issue.value = '2021-03-04'; check('a date field follows a new value', issue.value === '2021-03-04' && issue.closest('.di').querySelector('.dv').textContent === '2021-03-04');
+  issue.value = '2020-02-15';
   check('passport reading fills number and expiry', w.document.querySelector('[data-path="doc.number"]').value === 'X12345670' && w.document.querySelector('[data-path="doc.expiryDate"]').value === '2030-02-14');
   check('empty personal details noted for saving', text().includes('سيتم أيضاً حفظ البيانات الشخصية الفارغة'));
   await click('[data-act="save-doc"]');
@@ -91,12 +94,13 @@ const click = async (sel) => { const el = w.document.querySelector(sel); if (!el
   const has = (...list) => list.every((t) => drawn.some((d) => d.includes(t)));
   const waitFor = async (sel) => { for (let i = 0; i < 40 && !w.document.querySelector(sel); i++) await tick(); return w.document.querySelector(sel); };
   await nav('#/person/1');
+  check('dates on a page keep their order beside Arabic', [...w.document.querySelectorAll('bdi.dt[dir=ltr]')].some((e) => e.textContent === '1985-01-01'));
   check('person page has the print button', !!w.document.querySelector('[data-go="#/report/1"]'));
   await nav('#/report/1');
   const printButton = await waitFor('[data-act="print-report"]:not([disabled])');
   check('report page: preview and print button', !!printButton && w.document.querySelectorAll('.paper img').length === 1);
   check('report has the person, address, documents and vehicle', has('نموذج تجريبي', '285010100001', 'سريلانكي', 'خيطان', 'X1', 'كامري', '12/3456'));
-  check('report writes dates as on the card', has('01/01/1985', '14/02/2030') && !has('1985-01-01'));
+  check('report writes dates year first', has('1985-01-01', '2030-02-14') && !has('01/01/1985'));
   check('report marks an expired card and an unrecorded licence', has('منتهي منذ', 'غير مسجل'));
   check('report numbers its pages', has('صفحة 1 من 1'));
   await click('[data-act="print-report"]');

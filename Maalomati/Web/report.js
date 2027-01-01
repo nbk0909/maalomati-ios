@@ -8,7 +8,6 @@
   const ARABIC = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
   const LRM = '\u200E';  // keeps numbers and Latin text in order inside an Arabic line
   const RLM = '\u200F';  // after an Arabic text: WebKit draws a line that ends in a vowel mark (فنياً) too high without it
-  const dmy = (iso) => (iso && iso.length >= 10 ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '');
   const joined = (list, sep) => [...new Set(list.map((s) => String(s || '').trim()).filter(Boolean))].join(sep);
   const inline = (s) => (ARABIC.test(s) ? s : LRM + s + LRM);
 
@@ -26,29 +25,29 @@
   function content(p, vehicles, now) {
     const pad = (n) => String(n).padStart(2, '0');
     const card = p.civilCard, passport = p.passport, licence = p.drivingLicense;
-    const personal = [['الجنسية', p.nationality], ['الجنس', p.gender], ['تاريخ الميلاد', dmy(p.birthDate)],
+    const personal = [['الجنسية', p.nationality], ['الجنس', p.gender], ['تاريخ الميلاد', R.showDate(p.birthDate)],
       ['فصيلة الدم', p.bloodType], ['الهاتف', p.phone], ['المهنة', p.occupation]];
     if (R.showsSponsor(p.nationality, p.sponsor)) personal.push(['اسم الكفيل', p.sponsor, 3]);
     personal.push(['البريد', p.email, 3]);
     return {
       name: p.fullName, civilId: p.civilId, card: validity(card, true),
-      printed: `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`, time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+      printed: R.showDate(R.todayISO()), time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
       personal,
       address: [['المحافظة', p.governorate], ['المنطقة', p.area], ['القطعة', p.block], ['الشارع', p.street], ['الجادة', p.avenue], ['القسيمة', p.plot],
         ['الدور', p.floor], ['الوحدة', p.unit], ['نوع السكن', p.housingType], ['الرقم الآلي', p.paci], ['العنوان الكامل', p.address, 2]],
       documents: [
-        { title: 'البطاقة المدنية', number: p.civilId, under: `المسلسل: ${card.number ? inline(card.number) : '—'}`, issued: dmy(card.issueDate), expires: dmy(card.expiryDate),
+        { title: 'البطاقة المدنية', number: p.civilId, under: `المسلسل: ${card.number ? inline(card.number) : '—'}`, issued: R.showDate(card.issueDate), expires: R.showDate(card.expiryDate),
           state: validity(card, true), place: card.issuingAuthority },
-        { title: 'جواز السفر', number: passport.number, issued: dmy(passport.issueDate), expires: dmy(passport.expiryDate),
+        { title: 'جواز السفر', number: passport.number, issued: R.showDate(passport.issueDate), expires: R.showDate(passport.expiryDate),
           state: validity(passport, R.isRecorded(passport)), place: joined([passport.issuingCountry, passport.issuePlace], ' / ') },
-        { title: 'رخصة القيادة', kind: licence.licenseType, number: licence.number, issued: dmy(licence.issueDate), expires: dmy(licence.expiryDate),
+        { title: 'رخصة القيادة', kind: licence.licenseType, number: licence.number, issued: R.showDate(licence.issueDate), expires: R.showDate(licence.expiryDate),
           state: validity(licence, R.isRecorded(licence)), place: licence.issuingAuthority },
       ],
       vehicles: vehicles && vehicles.map((v) => {
         const l = v.license, insured = R.until(v.insuranceExpiry);
-        const more = [['الشاصي', v.chassis], ['المحرك', v.engine], ['جهة الإصدار', l.issuingAuthority], ['تاريخ الإصدار', dmy(l.issueDate)], ['ملاحظات', v.notes]];
+        const more = [['الشاصي', v.chassis], ['المحرك', v.engine], ['جهة الإصدار', l.issuingAuthority], ['تاريخ الإصدار', R.showDate(l.issueDate)], ['ملاحظات', v.notes]];
         return { title: joined([`${v.make} ${v.model}`], '') || 'مركبة', under: joined([v.year, v.color], ' · '), plate: v.plate, number: l.number, kind: l.registrationType,
-          expires: dmy(l.expiryDate), state: validity(l, !!(l.number || l.expiryDate)), insurance: dmy(v.insuranceExpiry),
+          expires: R.showDate(l.expiryDate), state: validity(l, !!(l.number || l.expiryDate)), insurance: R.showDate(v.insuranceExpiry),
           insuranceState: insured === null ? null : { lines: [R.daysText(insured)], tone: R.tone(insured) },
           more: more.filter((m) => String(m[1] || '').trim()).map(([k, t]) => `${k}: ${inline(String(t).trim())}`).join('  ·  ') };
       }),
@@ -79,7 +78,7 @@
       ctx.font = s.font; ctx.fillStyle = s.color; ctx.textBaseline = 'alphabetic';
       const arabic = ARABIC.test(text);
       ctx.direction = arabic ? 'rtl' : 'ltr'; ctx.textAlign = align;
-      ctx.fillText(arabic ? text + RLM : text, x, base);
+      ctx.fillText(arabic ? R.markDates(text) + RLM : text, x, base);
     });
     const widthOf = (text, s) => { ctx.font = s.font; return ctx.measureText(text).width; };
 

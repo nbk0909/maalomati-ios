@@ -40,6 +40,7 @@ main { padding: 14px 16px calc(var(--bottom) + 40px); display: flex; flex-direct
 .row .body { flex: 1; min-width: 0; }
 .row .title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .sub { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+.row .sub:has(.dt) { white-space: normal; line-height: 1.5; }  /* a date is never cut */
 .row .chev { color: var(--muted); }
 .row .chev svg.i { width: 15px; height: 15px; transform: scaleX(-1); }
 .empty { color: var(--muted); text-align: center; padding: 30px 14px; }
@@ -111,6 +112,12 @@ main { padding: 14px 16px calc(var(--bottom) + 40px); display: flex; flex-direct
   border-left: .5px solid rgba(56, 65, 82, .7); align-self: stretch; display: flex; align-items: center; justify-content: center; }
 .field input, .field textarea, .field .pick { flex: 1; min-width: 0; background: none; border: 0; outline: none; padding: 12px 10px; text-align: center; }
 .field input[type=date] { -webkit-appearance: none; appearance: none; min-height: 46px; color-scheme: dark; }
+.dt { white-space: nowrap; unicode-bidi: isolate; }
+.field .di { flex: 1; min-width: 0; position: relative; display: flex; }
+.di input[type=date] { color: transparent; -webkit-text-fill-color: transparent; }
+.di input[type=date]::-webkit-date-and-time-value, .di input[type=date]::-webkit-datetime-edit { opacity: 0; }
+.di .dv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; direction: ltr; white-space: nowrap; pointer-events: none; }
+.di .dv.none { direction: rtl; color: var(--muted); opacity: .7; }
 .field textarea { min-height: 70px; resize: none; }
 .field .pick { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .field .pick.empty { color: var(--muted); }
